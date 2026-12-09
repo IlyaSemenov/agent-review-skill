@@ -184,6 +184,7 @@ function describeFollowUpRules(hasReviewInput: boolean): string[] {
       : []),
     "For each pass, skip only material that the pass already covered in this conversation and that the changes do not affect.",
     "Report polish you skipped in code that a finding proposes to rewrite or delete once that finding is settled: the host fixed it, or rejected it and you accept the rejection.",
+    "Do not repeat in open_questions a question that the host response answers or leaves for the user to decide, unless you have something new about it.",
   ]
 }
 

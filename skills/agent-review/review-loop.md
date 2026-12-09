@@ -103,7 +103,8 @@ Send:
 
 - accepted points with what changed and where;
 - rejected points and why;
-- points left for the user to decide;
+- points and open questions left for the user to decide;
+- open questions you answered, with the answers;
 - the user's new decisions stated as requirements, and a narrowed task stated as [Review focus](review-focus.md) describes;
 - changes the user asked for outside the reviewer's points, with what changed and where;
 - changes made to the subject while the previous round ran, by you or by the user, with what changed and where; when the reviewer read the subject from a source that the change affects, such as a working-tree file or a diff command over it, also mention that it may have seen either version;
@@ -174,7 +175,7 @@ Use one concise line per issue and omit empty groups.
 
 State why each dropped issue was dismissed, withdrawn, or verified as unfounded.
 
-For each unanswered question in `open_questions`, add one line under **Open questions** naming any issues that depend on its answer.
+For each question from `open_questions` of any round that remains unanswered, add one line under **Open questions** naming any issues that depend on its answer.
 List the question only in this group.
 
 ### Skill feedback

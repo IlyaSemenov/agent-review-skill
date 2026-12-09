@@ -86,6 +86,7 @@ describe("prompt construction", () => {
       hostResponse: "Fixed X",
     })
     assert.match(prompt, /^In this round, verify the host's changes/)
+    assert.match(prompt, /Do not repeat in open_questions a question/)
     assert.match(prompt, /\nHost agent response to your previous feedback:/)
     assert.match(prompt, /New review input:/)
     assert.doesNotMatch(prompt, /host agent's work/)
