@@ -46,6 +46,8 @@ Before accepting an issue about a failure, such as an error, a lost value, a wro
 - behavior that worked before the change;
 - an existing or documented use of what the change adds or changes, such as a documented way to call a public interface, a reader's task that a document serves, or a step that a plan relies on.
 
+Conditions that such a use can meet in practice, such as hostile input at a trust boundary, a concurrent operation, or a partial failure, count as part of it.
+
 Reject such an issue when you find no use of these kinds that fails, even when the change introduces the problem and the reviewer reproduces it.
 Such a failure needs, for example, a hypothetical consumer, a shape of input that neither the project nor the task describes, or a combination of features that nobody uses or documents.
 Report a material one under **Outside the task**.
