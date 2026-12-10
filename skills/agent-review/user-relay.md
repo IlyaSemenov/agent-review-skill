@@ -9,7 +9,8 @@ The helper prints a reviewer prompt and exits without invoking a reviewer proces
 ## Run round 1
 
 Keep the shell working directory in the repository being reviewed.
-Write each round's input to a new file outside the repository with your file-writing tool, in your host's scratch directory when it has one, otherwise under `/tmp`.
+Create a new directory for each review's input files in your scratch directory or, if you have none, with `mktemp -d /tmp/agent-review.XXXXXX`.
+Write each round's input to a new file in that directory with your file-writing tool.
 Pass that file through `--input-file` and invoke the helper by the absolute path of `scripts/agent_review.ts` in the skill directory as you loaded it, without resolving symlinks.
 Spell that path the same way on every round, and quote it only when it contains characters that require shell quoting.
 Write the helper command on one line as literal words: no shell variables, substitutions, pipes, redirections, or heredocs.
@@ -23,7 +24,7 @@ Review focus:
 ```
 
 ```bash
-node /path/to/agent-review/scripts/agent_review.ts --agent manual --input-file /tmp/agent-review/round-1.md
+node /path/to/agent-review/scripts/agent_review.ts --agent manual --input-file /path/to/review-input/round-1.md
 ```
 
 Ensure the external reviewer session can access every referenced repository path.
@@ -71,7 +72,7 @@ Rejected: the proposed lock is redundant because the caller already holds it.
 ```
 
 ```bash
-node /path/to/agent-review/scripts/agent_review.ts --agent manual --follow-up --input-file /tmp/agent-review/round-2.md
+node /path/to/agent-review/scripts/agent_review.ts --agent manual --follow-up --input-file /path/to/review-input/round-2.md
 ```
 
 The emitted follow-up contains the rules for later rounds, the host response, optional new scope, and a fresh `manual_review_token`.

@@ -30,7 +30,8 @@ When `SKILL.md` links a reviewer-specific runtime document, follow it for value 
 ## Run round 1
 
 Keep the shell working directory in the repository being reviewed.
-Write each round's input to a new file outside the repository with your file-writing tool, in your host's scratch directory when it has one, otherwise under `/tmp`.
+Create a new directory for each review's input files in your scratch directory or, if you have none, with `mktemp -d /tmp/agent-review.XXXXXX`.
+Write each round's input to a new file in that directory with your file-writing tool.
 Pass that file through `--input-file` and invoke the helper by the absolute path of `scripts/agent_review.ts` in the skill directory as you loaded it, without resolving symlinks.
 Spell that path the same way on every round, and quote it only when it contains characters that require shell quoting.
 Write the helper command on one line as literal words: no shell variables, substitutions, pipes, redirections, or heredocs.
@@ -46,7 +47,7 @@ Review focus:
 ```
 
 ```bash
-node /path/to/agent-review/scripts/agent_review.ts --agent claude --input-file /tmp/agent-review/round-1.md
+node /path/to/agent-review/scripts/agent_review.ts --agent claude --input-file /path/to/review-input/round-1.md
 ```
 
 The helper sends the full reviewer role, rules, subject, and response contract.
@@ -71,7 +72,7 @@ Rejected: the caller already holds the lock, so the proposed mutex is redundant.
 ```
 
 ```bash
-node /path/to/agent-review/scripts/agent_review.ts --agent claude --resume-session-id 0199a6f2-4c1e-7d30-9b8a-3f5e2d1c0a47 --since-snapshot 9c1e4d7a2b3f5e6081a9c7d2e4f6b8a0c1d3e5f7 --input-file /tmp/agent-review/round-2.md
+node /path/to/agent-review/scripts/agent_review.ts --agent claude --resume-session-id 0199a6f2-4c1e-7d30-9b8a-3f5e2d1c0a47 --since-snapshot 9c1e4d7a2b3f5e6081a9c7d2e4f6b8a0c1d3e5f7 --input-file /path/to/review-input/round-2.md
 ```
 
 The helper sends the rules for later rounds with the round input and does not repeat the role, original subject, method, or schema.
