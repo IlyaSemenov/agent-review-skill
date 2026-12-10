@@ -62,7 +62,7 @@ Keep the issue history across that restart.
 ## Run later rounds
 
 Continue the same external reviewer conversation.
-Invoke the helper with `--follow-up` and a new input file with the host response below the response marker line.
+Invoke the helper with `--follow-up` and a new input file that contains the response marker line, as described in [Review loop](review-loop.md).
 For review material you gave in the input itself rather than by path or command, include the changed text in the host response; for material you gave by path or command, name where the change is.
 
 ```text
@@ -75,5 +75,4 @@ Rejected: the proposed lock is redundant because the caller already holds it.
 node /path/to/agent-review/scripts/agent_review.ts --agent manual --follow-up --input-file /path/to/review-input/round-2.md
 ```
 
-The emitted follow-up contains the rules for later rounds, the host response, optional new scope, and a fresh `manual_review_token`.
 Give the complete follow-up prompt to the user for relay into the same reviewer conversation.

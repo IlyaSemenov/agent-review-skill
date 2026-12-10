@@ -56,7 +56,7 @@ export type RoundInput = {
 export function parseRoundInput(payload: string): RoundInput {
   const emptyInputMessage =
     "Review input is empty. Put review material in the file passed to --input-file. " +
-    `Use either plain review input or, for a follow-up, an '${HOST_RESPONSE_MARKER}' line before the host response.`
+    `Use either plain review input or, for a follow-up, an '${HOST_RESPONSE_MARKER}' line with new scope above it, the host response below it, or both.`
   const stripped = payload.trim()
   if (!stripped) throw new Error(emptyInputMessage)
 

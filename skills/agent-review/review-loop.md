@@ -123,6 +123,8 @@ Accepted: fixed the missing retry.
 Rejected: the proposed lock is redundant.
 ```
 
+Keep the marker line when one part is absent: it starts the input when the round has no new scope and ends the input when you have no host response.
+
 Stop when the reviewer approves, no actionable issues remain apart from repeated disagreements, or `loop_signal` confirms that the discussion is stuck.
 Run another round, even when no other issue remains, after rejecting or partially accepting an issue for the first time, after a fix that departs from the reviewer's recommendation or changes more than the place it names, and after any fix that touches authorization, data, a public contract, or concurrent operations.
 Also run another round after a change to the subject that the user asked for outside the reviewer's points or that was made while a round ran.

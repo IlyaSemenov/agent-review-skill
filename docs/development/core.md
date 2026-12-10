@@ -41,7 +41,7 @@ Keep round numbers out of the helper and the round budget in runtime instruction
 
 Read round input only from the file passed to `--input-file`, so that the host's helper command consists of literal words that host permission rules can match.
 Interpret first-round input as review input.
-Require the literal `=== AGENT_REVIEW_RESPONSE ===` marker line in follow-up input, separating optional new scope above it from the host response below it.
+Require the literal `=== AGENT_REVIEW_RESPONSE ===` marker line in follow-up input, separating optional new scope above it from the optional host response below it.
 Reject a follow-up without the marker and the marker without a follow-up signal, judged by the marker line itself rather than by the sections around it.
 Reject empty input and `--follow-up` for CLI reviewers.
 

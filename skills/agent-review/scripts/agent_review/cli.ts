@@ -223,7 +223,7 @@ export async function main(
       new OperationalError(
         "invalid_input",
         followUp
-          ? `A follow-up round requires an '${HOST_RESPONSE_MARKER}' line before the host response.`
+          ? `A follow-up round requires an '${HOST_RESPONSE_MARKER}' line with new scope above it, the host response below it, or both.`
           : `An '${HOST_RESPONSE_MARKER}' line requires a follow-up round: pass --resume-session-id, or --follow-up with --agent manual.`,
       ),
     )
