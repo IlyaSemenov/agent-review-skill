@@ -39,8 +39,10 @@ The checks below are not exhaustive: when you notice a risk outside them, check 
 - For a bug fix, check that the change removes every symptom and affected surface from the report, on the report's data when it has some.
 - A change that extends or reinterprets the task statement is a finding only when the product decision is harmful or contradicts an explicit requirement.
   A mockup detail may be an example rather than a requirement.
-- When the change removes a guarantee that consumers get, including one preserved by an earlier decision to reject the proposed alternative, name the guarantee and the operation a consumer needs from the change, even when the task statement asks for the removal.
-  Check whether that operation is possible while preserving the guarantee, such as through a narrower API; if it is and nothing else requires the removal, the removal is a finding.
+- When the change removes a guarantee or a capability that consumers get, including one preserved by an earlier decision to reject the proposed alternative, name what it removes and the need behind the removal, such as an operation a consumer needs from the change, even when the task statement asks for the removal.
+  Check whether that need can be met while preserving what is removed, such as through a narrower API; if it can and nothing else requires the removal, the removal is a finding.
+  Before concluding that nothing requires it, look for evidence of the need in the rest of the change, such as an index or a limit shaped for the narrower behavior, and in the change's discussion.
+  Before proposing to restore what the change removes, check that the proposed fix still meets the need behind the removal.
   When the need stays unclear, raise an open question that names the missing requirement or constraint, and continue under an explicit assumption.
 - Look for footguns — behavior that provokes a mistake, irreversible loss, a hidden data change, or a bypass of the expected process — and assess the effects on other roles, neighboring user flows, existing data, and integrations.
 - If the business meaning is ambiguous, raise the assumption as an open question and continue the assessment under it.
@@ -109,6 +111,7 @@ The checks below are not exhaustive: when you notice a risk outside them, check 
 - If the change alters product behavior, a workflow, a boundary, or a development rule, check the owning document, found through the project's agent instructions rather than by the nearest changed file.
   If the change alters behavior that the user-facing documentation describes, also check it.
   A statement that the change made false is a finding, also in a document the change did not touch, such as a status table row that still describes the old behavior.
+- When a maintainer who does not know the constraint behind a decision would likely undo the decision, such as narrowing a filter to keep a query fast, check that the project explains the constraint where maintainers look for the decision, following its documentation conventions; a missing explanation is a finding.
 - When the project's conventions govern a kind of text, such as release notes, commit messages, or MR/PR descriptions, check each new or changed text of that kind as a whole against them before checking its claims.
   Content that the conventions exclude is a finding even when it is true, such as rationale or implementation details in a release note; propose deleting it.
   In someone else's MR/PR description, report it only within the limits of the Prose checks.
@@ -164,6 +167,9 @@ Check that each addition stands where its reader looks for it, not where it was 
 Keep a finding only if you can answer each question:
 
 - Which concrete scenario or consumer exposes the problem?
+  For a failure, such as an error, a lost value, or a wrong result, name the use that fails: a scenario or requirement of the task, behavior that worked before the change, or an existing or documented use of what the change adds or changes.
+  Conditions that such a use can meet in practice, such as hostile input at a trust boundary, a concurrent operation, or a partial failure, count as part of it.
+  A scenario you made up is not enough, even when you reproduce it; mention a material one in one line as outside the task.
 - What confirms it and every assumption behind it: code, a contract, a test, or documentation?
   Confirm it along the whole path the input takes, not only where you saw the condition: an earlier step may transform the input or send it elsewhere.
   For the behavior of a framework, ORM, database, or library, check the version the project actually uses, from the lockfile, even when it is not installed locally.
@@ -189,7 +195,7 @@ Sort what the review found into these categories:
 - **Alternatives** — useful options equivalent to the implemented one or not worth the switch; not micro-style.
 - **Open questions** — assumptions the conclusion rests on and decisions that need confirmation; only what affects the conclusion or further actions.
   When the answer to a question determines whether the change is needed at all, make resolving it the main conclusion of the review and name the findings and polish that should wait for the answer.
-- **Residual risk** — what remained unchecked or uncertain, and material problems outside the change.
+- **Residual risk** — what remained unchecked or uncertain, and material problems outside the change or the task.
 
 Give each finding its file and line, the concrete harm, and a concrete change rather than general advice.
 If no fix is confirmed, state the required outcome instead.
