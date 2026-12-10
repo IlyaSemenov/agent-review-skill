@@ -147,7 +147,7 @@ When the review subject is large but not already materialized as a project file,
   Codex reviewers run in a read-only sandbox and cannot write any files.
   Claude Code reviewers have only read, shell, and web tools, and their shell commands run in Claude Code's sandbox, which blocks writes to the project; your own Claude Code sandbox exceptions still apply.
   OpenCode and pi reviewers run noninteractively with every local tool permission approved, so they can execute commands and modify project files; for them the review-only prompt is a behavioral contract rather than a security boundary.
-- The helper gives each CLI round a 900-second wall-clock budget.
+- Each CLI round times out after 900 seconds unless you ask for a different limit.
 
 ## Development
 

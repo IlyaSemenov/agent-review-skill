@@ -83,8 +83,8 @@ Keep referenced review files under the review working directory because the help
 
 ## Timeouts and operational errors
 
-The helper gives the entire round, including a possible JSON-repair retry, a 900-second wall-clock budget by default.
-Use `--timeout-seconds` only when the user explicitly requested a different time limit for one round.
+Each round times out after 900 seconds by default.
+When the user requests a different limit, pass it as `--timeout-seconds` on every round.
 
 If a sandboxed launch returns `auth_unavailable`, rerun the same helper command with the required escalation before diagnosing reviewer authentication.
 The first CLI round installs the helper's runtime dependencies below `~/.cache/agent-review`.
@@ -94,7 +94,7 @@ If it returns `agent_cli_unavailable`, tell the user that the selected reviewer'
 
 Stop the review loop on every `kind: operational_error` for which no rerun is prescribed above, including `agent_cli_unavailable` and `auth_unavailable` from a launch that was not sandboxed, and when a rerun returns a reason that an earlier launch of the same round already returned.
 Report its reason and message instead of treating it as review feedback.
-When its reason is `timeout`, do not retry with a larger budget; let the user decide whether to diagnose the reviewer or start another review.
+When its reason is `timeout`, do not retry with a larger timeout; let the user decide whether to diagnose the reviewer or start another review.
 
 ## Output contract
 
