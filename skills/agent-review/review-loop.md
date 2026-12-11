@@ -145,8 +145,8 @@ Keep the reviewer session when refreshing the soft budget.
 The prose round is a separate round that checks how the change reads, such as its texts, names, and the order of its tests.
 When the subject is a change to project files, such as a diff, a commit, a branch, or uncommitted changes, run a prose round in the same reviewer session after the exchange on the other issues stops, even when the reviewer has approved.
 Skip it when no item listed below applies to the change.
-When the change consists only of texts, such as documentation or prompts, put the list and the requests below into the round that first reviews the change, such as round 1 or the round that sends an implemented part of a plan, instead of running a separate round.
-For other changes, run it as a separate round that checks only the items listed below; no earlier round replaces it.
+When the user asked to focus the review on texts, or the change consists of texts, such as documentation or prompts, apart from minor edits that accompany them, put the list and the requests below into the round that first reviews the change, such as round 1 or the round that sends an implemented part of a plan, instead of running a separate round.
+Otherwise, run it as a separate round that checks only the items listed below; no earlier round replaces it.
 
 Above the response marker, list the items to check, without describing any of them as done or correct:
 
@@ -163,7 +163,7 @@ Ask the reviewer to state in `verification` its conclusion for each listed item,
 Tell the reviewer it may group items that need no changes under one conclusion if it names every item in the group.
 Before ending the review, check that the response gives a conclusion for every listed item; for the items it skipped, run another round that asks only about them.
 
-When a fix after the prose round changes behavior, run another round that rechecks the affected code and the texts that describe that behavior.
+When a fix after the round that checked these items changes behavior, run another round that rechecks the affected code and the texts that describe that behavior.
 
 ## Final report
 
