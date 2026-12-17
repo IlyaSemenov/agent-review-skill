@@ -1,5 +1,9 @@
 import assert from "node:assert/strict"
+import { mkdir, mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { describe, test } from "node:test"
+import { fileURLToPath } from "node:url"
 
 import type { LoadReviewer } from "./agentex.ts"
 import { MAX_TIMEOUT_SECONDS, main, parseArgs, validateArgs } from "./cli.ts"
@@ -58,6 +62,8 @@ describe("CLI argument contract", () => {
         "claude",
         "--input-file",
         "round.md",
+        "--cwd",
+        "/repo",
         "--resume-session-id",
         "review-1",
         "--model",
@@ -66,6 +72,7 @@ describe("CLI argument contract", () => {
       {
         agent: "claude",
         inputFile: "round.md",
+        cwd: "/repo",
         followUp: undefined,
         model: "sonnet",
         reasoning: undefined,
@@ -95,6 +102,13 @@ describe("CLI argument contract", () => {
       () =>
         validateArgs({ agent: "codex", inputFile: "round.md", followUp: true }),
       /--resume-session-id/,
+    )
+  })
+
+  test("rejects an empty working directory", () => {
+    assert.throws(
+      () => validateArgs({ agent: "codex", inputFile: "round.md", cwd: "" }),
+      /--cwd must not be empty/,
     )
   })
 
@@ -149,6 +163,11 @@ describe("CLI argument contract", () => {
           sinceSnapshot: TREE_A,
         }),
       /--since-snapshot cannot be used/,
+    )
+    assert.throws(
+      () =>
+        validateArgs({ agent: "manual", inputFile: "round.md", cwd: "/repo" }),
+      /--cwd cannot be used/,
     )
   })
 
@@ -319,6 +338,59 @@ describe("main", () => {
     })
     assert.equal(exitCode, 0)
     assert.equal(JSON.parse(capture.output()).snapshot, TREE_A)
+  })
+
+  test("runs a CLI review in the --cwd directory", async () => {
+    const root = await mkdtemp(join(tmpdir(), "agent-review-cli-"))
+    try {
+      await mkdir(join(root, "repo"))
+      let snapshotCwd: string | undefined
+      let reviewerCwd: string | undefined
+      const loadRecordingReviewer = createPromptRecordingReviewer([])
+      const exitCode = await main({
+        argv: ["--agent", "codex", "--input-file", "round.md", "--cwd", "repo"],
+        readInputFile: async () => "Review src/auth.ts",
+        cwd: root,
+        writeStdout: captureOutput().write,
+        loadReviewer: async (agent, timeoutMs) => {
+          const openSession = await loadRecordingReviewer(agent, timeoutMs)
+          return async (options) => {
+            reviewerCwd = options.cwd
+            return openSession(options)
+          }
+        },
+        takeRoundSnapshot: async (options) => {
+          snapshotCwd = options.cwd
+          return { snapshot: TREE_A }
+        },
+      })
+      assert.equal(exitCode, 0)
+      assert.equal(snapshotCwd, join(root, "repo"))
+      assert.equal(reviewerCwd, join(root, "repo"))
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+
+  test("rejects a --cwd that is not a directory", async () => {
+    for (const path of ["/nonexistent/repo", fileURLToPath(import.meta.url)]) {
+      const capture = captureOutput()
+      const exitCode = await main({
+        argv: ["--agent", "codex", "--input-file", "round.md", "--cwd", path],
+        readInputFile: async () => "Review src/auth.ts",
+        writeStdout: capture.write,
+        loadReviewer: async () => {
+          throw new Error("a rejected round must not invoke a reviewer")
+        },
+        takeRoundSnapshot: async () => {
+          throw new Error("a rejected round must not take a snapshot")
+        },
+      })
+      assert.equal(exitCode, 1)
+      const output = JSON.parse(capture.output())
+      assert.equal(output.reason, "invalid_input")
+      assert.match(output.message, /--cwd is not a directory/)
+    }
   })
 
   test("points a resumed review at the changes since the given snapshot", async () => {

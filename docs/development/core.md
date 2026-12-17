@@ -44,6 +44,8 @@ Interpret first-round input as review input.
 Require the literal `=== AGENT_REVIEW_RESPONSE ===` marker line in follow-up input, separating optional new scope above it from the optional host response below it.
 Reject a follow-up without the marker and the marker without a follow-up signal, judged by the marker line itself rather than by the sections around it.
 Reject empty input and `--follow-up` for CLI reviewers.
+Run a CLI round in the review working directory: the `--cwd` path resolved against the process working directory, or the process working directory without the option.
+Reject a `--cwd` that is not an existing directory before starting the round, and reject `--cwd` for `--agent manual`.
 
 Apply one wall-clock deadline to runtime dependency installation, reviewer session startup, the review prompt, and the single parse-repair retry.
 Treat it as a bound on waiting: accept a turn that completes within the transport's timeout grace period instead of discarding a finished review.

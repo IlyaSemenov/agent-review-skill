@@ -29,7 +29,9 @@ When `SKILL.md` links a reviewer-specific runtime document, follow it for value 
 
 ## Run round 1
 
-Keep the shell working directory in the repository being reviewed.
+Use the repository root as the review working directory when reviewing a project, including a plan for changes to it.
+Otherwise, choose a working directory that contains any files the reviewer needs to read.
+Pass its absolute path through `--cwd` on every round, spelled the same way.
 Create a new directory for each review's input files in your scratch directory or, if you have none, with `mktemp -d /tmp/agent-review.XXXXXX`.
 Write each round's input to a new file in that directory with your file-writing tool.
 Pass that file through `--input-file` and invoke the helper by the absolute path of `scripts/agent_review.ts` in the skill directory as you loaded it, without resolving symlinks.
@@ -47,7 +49,7 @@ Review focus:
 ```
 
 ```bash
-node /path/to/agent-review/scripts/agent_review.ts --agent claude --input-file /path/to/review-input/round-1.md
+node /path/to/agent-review/scripts/agent_review.ts --agent claude --cwd /path/to/repo --input-file /path/to/review-input/round-1.md
 ```
 
 The helper sends the full reviewer role, rules, subject, and response contract.
@@ -72,7 +74,7 @@ Rejected: the caller already holds the lock, so the proposed mutex is redundant.
 ```
 
 ```bash
-node /path/to/agent-review/scripts/agent_review.ts --agent claude --resume-session-id 0199a6f2-4c1e-7d30-9b8a-3f5e2d1c0a47 --since-snapshot 9c1e4d7a2b3f5e6081a9c7d2e4f6b8a0c1d3e5f7 --input-file /path/to/review-input/round-2.md
+node /path/to/agent-review/scripts/agent_review.ts --agent claude --cwd /path/to/repo --resume-session-id 0199a6f2-4c1e-7d30-9b8a-3f5e2d1c0a47 --since-snapshot 9c1e4d7a2b3f5e6081a9c7d2e4f6b8a0c1d3e5f7 --input-file /path/to/review-input/round-2.md
 ```
 
 The helper sends the rules for later rounds with the round input and does not repeat the role, original subject, method, or schema.

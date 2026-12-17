@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto"
-import { readFile } from "node:fs/promises"
+import { readFile, stat } from "node:fs/promises"
+import { resolve } from "node:path"
 import process from "node:process"
 import { fileURLToPath } from "node:url"
 import { parseArgs as parseNodeArgs } from "node:util"
@@ -32,6 +33,7 @@ const REVIEW_METHOD_PATH = fileURLToPath(
 export type CliArgs = {
   agent: AgentName | typeof MANUAL_AGENT
   inputFile: string
+  cwd?: string
   model?: string
   reasoning?: string
   followUp?: boolean
@@ -62,6 +64,7 @@ export function parseArgs(argv: string[]): CliArgs | { help: true } {
       options: {
         agent: { type: "string" },
         "input-file": { type: "string" },
+        cwd: { type: "string" },
         model: { type: "string" },
         reasoning: { type: "string" },
         "follow-up": { type: "boolean" },
@@ -95,6 +98,7 @@ export function parseArgs(argv: string[]): CliArgs | { help: true } {
   return {
     agent: agentValue as CliArgs["agent"],
     inputFile,
+    cwd: stringValue(values.cwd),
     model: stringValue(values.model),
     reasoning: stringValue(values.reasoning),
     followUp: values["follow-up"] === true || undefined,
@@ -109,6 +113,9 @@ export function parseArgs(argv: string[]): CliArgs | { help: true } {
 
 export function validateArgs(args: CliArgs): void {
   const manual = args.agent === MANUAL_AGENT
+  if (args.cwd?.trim() === "") {
+    throw new OperationalError("invalid_input", "--cwd must not be empty")
+  }
   if (args.resumeSessionId?.trim() === "") {
     throw new OperationalError(
       "invalid_input",
@@ -159,6 +166,7 @@ export function validateArgs(args: CliArgs): void {
   }
   if (args.agent === MANUAL_AGENT) {
     const forbidden = [
+      ["--cwd", args.cwd],
       ["--resume-session-id", args.resumeSessionId],
       ["--since-snapshot", args.sinceSnapshot],
       ["--model", args.model],
@@ -245,7 +253,19 @@ export async function main(
     return 0
   }
 
-  const cwd = dependencies.cwd ?? process.cwd()
+  let cwd = dependencies.cwd ?? process.cwd()
+  if (args.cwd !== undefined) {
+    cwd = resolve(cwd, args.cwd)
+    if (!(await isDirectory(cwd))) {
+      return emitError(
+        writeStdout,
+        new OperationalError(
+          "invalid_input",
+          `--cwd is not a directory: ${cwd}`,
+        ),
+      )
+    }
+  }
   const timeoutSeconds = args.timeoutSeconds ?? DEFAULT_TIMEOUT_SECONDS
   const startedAt = performance.now()
   const roundSnapshot = await (
@@ -291,6 +311,14 @@ export async function main(
   }
 }
 
+async function isDirectory(path: string): Promise<boolean> {
+  try {
+    return (await stat(path)).isDirectory()
+  } catch {
+    return false
+  }
+}
+
 function parseIntegerOption(
   value: string | undefined,
   option: string,
@@ -332,6 +360,6 @@ function usage(): string {
     "Usage: node agent_review.ts --agent <name|manual> --input-file <path> [options]",
     "",
     `CLI agents: ${AVAILABLE_AGENTS.join(", ")}`,
-    "Options: --model, --reasoning, --resume-session-id, --since-snapshot, --timeout-seconds, --follow-up (manual only)",
+    "Options: --cwd, --model, --reasoning, --resume-session-id, --since-snapshot, --timeout-seconds, --follow-up (manual only)",
   ].join("\n")
 }

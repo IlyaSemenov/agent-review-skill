@@ -8,7 +8,6 @@ The helper prints a reviewer prompt and exits without invoking a reviewer proces
 
 ## Run round 1
 
-Keep the shell working directory in the repository being reviewed.
 Create a new directory for each review's input files in your scratch directory or, if you have none, with `mktemp -d /tmp/agent-review.XXXXXX`.
 Write each round's input to a new file in that directory with your file-writing tool.
 Pass that file through `--input-file` and invoke the helper by the absolute path of `scripts/agent_review.ts` in the skill directory as you loaded it, without resolving symlinks.
