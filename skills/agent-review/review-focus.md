@@ -8,9 +8,14 @@ Compose the focus for round 1 and place it in the review input after the subject
 - Put concerns the user named first.
 - State the need behind the change separately from its solution: the concrete scenario it serves, such as a user's task in the product or an operation of a library's consumer.
   If you have evidence of that need that the reviewer cannot access, such as the user's report or the consumer's code, include the relevant excerpt.
-  When the solution came from another agent or an earlier review, name that source and present the solution as one candidate, unless the user explicitly chose that solution; agreeing to its cost is not such a choice.
+  When the solution came from you, another agent, or an earlier review, name that source and present the solution as one candidate, unless the user required it as the next item describes.
   When you know that the change reverses a decision recorded in the project, name that decision.
-- State as requirements only the decisions the user made that the reviewer cannot learn from the subject or the project, such as an exception to a project convention or a changed plan decision, with the reason when the user gave one.
+- Report the decisions the user made or approved that the reviewer cannot learn from the subject or the project, such as an exception to a project convention or a changed plan decision:
+  - State as a requirement what the user demanded or explicitly made binding, whoever proposed it, with the reason when the user gave one.
+    Approving a proposal, agreeing to its cost, or suggesting an idea is not such a demand.
+  - State any other decision as a proposal.
+    Name its source, such as you, another agent, an earlier review, or the user, give the reasons you know, and report how the user responded, if they did, such as "I proposed dropping the time from the page title because the title is long; the user agreed."
+    When the user chose among offered options, name them and the one the source recommended, if any.
 - When the user narrowed the task, for example by asking you to fix one regression and leave related defects for separate work, state the outcome the change must achieve and the boundary the user set, in the user's terms rather than as a broader criterion of your own.
   When the outcome is judged against more than one revision, such as the base of the change and the revision before a regression, state which cases each revision applies to.
 - When the user explicitly narrowed the review, name the parts of the method to apply.

@@ -63,6 +63,10 @@ Also check whether your rebuttal still holds for the current artifact.
 Reconsider your decision on the merits of what you find; if you keep it, explain in your decision update why the new argument or evidence does not change it.
 When nothing is new and your rebuttal still holds, keep your decision and treat the issue as a repeated disagreement.
 
+When an issue disputes a decision the user made or approved, judge it like any other issue; the user's approval alone is no reason to reject it.
+When you can fix the problem without changing that decision, do so.
+When the fix would change a decision that the user did not leave to you, put the confirmed consequence and the options under **Needs your decision** instead of changing it; when the user already weighed that consequence and the issue brings nothing new, reject the issue.
+
 When the reviewer's `verification` names a material check you can run, run it or carry it into the final report.
 
 After checking the issues, but before changing the artifact or starting another round, give the user a decision update with one concise line per issue, grouped by decision in this order:
@@ -107,7 +111,7 @@ Send:
 - rejected points and why;
 - points and open questions left for the user to decide;
 - open questions you answered, with the answers;
-- the user's new decisions stated as requirements, and a narrowed task stated as [Review focus](review-focus.md) describes;
+- the user's new decisions and a narrowed task, stated as [Review focus](review-focus.md) describes;
 - changes the user asked for outside the reviewer's points, with what changed and where;
 - changes made to the subject while the previous round ran, by you or by the user, with what changed and where; when the reviewer read the subject from a source that the change affects, such as a working-tree file or a diff command over it, also mention that it may have seen either version;
 - claims in your changes that remain unverified.

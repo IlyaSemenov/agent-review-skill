@@ -24,6 +24,7 @@ Above the response marker, put the meta-review request:
   - `process_feedback` stays empty, because this round's issues cover the review process.
 
 Below the response marker, report the decisions, applied changes, and check results the reviewer has not seen yet; leave it empty when there are none.
+Report the user's decisions as [Review focus](review-focus.md) describes.
 
 ## Add your own view
 
