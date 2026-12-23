@@ -151,21 +151,23 @@ When the subject is a change to project files, such as a diff, a commit, a branc
 Skip it when no item listed below applies to the change.
 When the user asked to focus the review on texts, or the change consists of texts, such as documentation or prompts, apart from minor edits that accompany them, put the list and the requests below into the round that first reviews the change, such as round 1 or the round that sends an implemented part of a plan, instead of running a separate round.
 Otherwise, run it as a separate round that checks only the items listed below; no earlier round replaces it.
+Before the round that first reviews the change, decide which of these cases applies, since the focus of that round leaves some passes to a separate prose round, as [Review focus](review-focus.md) describes.
 
 Above the response marker, list the items to check, without describing any of them as done or correct:
 
-- user-facing texts the change touches, such as documentation, release notes, and product messages, each with the document that holds the project's convention for its kind, if any;
+- texts the change touches, such as user-facing and internal documentation, release notes, and product messages, each with the document that holds the project's convention for its kind, if any;
 - documentation that describes the changed behavior, even where the change does not touch it;
 - changed comments;
-- new functions and tests;
+- new and moved functions, tests, and test groups;
 - texts you will publish with the change, such as a commit message or an MR/PR description.
 
 Ask the reviewer to apply the method's Documentation, Placement, Naming, and Prose checks to the listed items, and to check the texts published with the change as [Review focus](review-focus.md) describes.
+In a separate prose round, tell it to run only these checks on the listed items; in the round that first reviews the change, tell it to run them in addition to the rest of the review.
 Ask it to judge each listed text in its final form, as its reader and against the project's convention for its kind, rather than by whether the text took in earlier recommendations.
 
 Ask the reviewer to state in `verification` its conclusion for each listed item, such as "the README paragraph is not needed: the command output already explains the error", not only that it checked the item.
 Tell the reviewer it may group items that need no changes under one conclusion if it names every item in the group.
-Before ending the review, check that the response gives a conclusion for every listed item; for the items it skipped, run another round that asks only about them.
+Before ending the review, check that the response gives a conclusion for every listed item; for the items it skipped, run another round that asks only about them, with the same checks.
 
 When a fix after the round that checked these items changes behavior, run another round that rechecks the affected code and the texts that describe that behavior.
 
@@ -179,7 +181,7 @@ Use one concise line per issue and omit empty groups.
 - **Outside the task** — confirmed material problems that the task does not require solving: those the change does not introduce or materially worsen, and those that fail no use named in [Judge each round](#judge-each-round), whether the reviewer raised them as issues or in `open_questions`; state for each whether the change introduces it.
 - **Unresolved** — genuine disagreements and unanswered user decisions that remain for the user to judge.
 - **Checked** — material checks that you or the reviewer ran, each with its result and who ran it.
-- **Not verified** — material residual risk from the reviewer's `verification` that neither a later round nor your own checks covered, and claims in your changes that remain unverified.
+- **Not verified** — material residual risk from the reviewer's `verification` that neither a later round nor your own checks covered, checks left to a prose round that did not run, and claims in your changes that remain unverified.
 
 State why each dropped issue was dismissed, withdrawn, or verified as unfounded.
 

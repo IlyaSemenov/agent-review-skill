@@ -23,13 +23,16 @@ Compose the focus for round 1 and place it in the review input after the subject
 - Name areas to check, not your own conclusions about them.
   List changed user-facing texts, such as documentation, release notes, and product messages, among those areas.
   When the project documents conventions for the kind of a changed text, name that document next to the text, such as the changeset guide next to a changed changeset.
-- When you will publish texts with the change that the subject does not contain, such as a commit message, an MR/PR description, or a comment on the issue, draft them before round 1, include each in the review input with the document that holds the project's conventions for it, and ask the reviewer to check that each is accurate and follows those conventions, or the style of earlier ones when none are documented.
+- When a separate [prose round](review-loop.md#prose-round) will check the change, tell the reviewer not to run the method's Placement and Prose passes on this change until that round, but to report a problem they cover when it notices one while running the other passes.
+  Leave no other pass to that round, including Documentation and Naming.
+- When you will publish texts with the change that the subject does not contain, such as a commit message, an MR/PR description, or a comment on the issue, have them reviewed in the separate prose round, or in the round that first reviews the change when there will be no separate prose round.
+  Draft them before that round, include each in its input with the document that holds the project's conventions for it, and ask the reviewer to check that each is accurate and follows those conventions, or the style of earlier ones when none are documented.
   When a later fix changes what such a text describes, update it and send the new text with the next round.
 
 Omit the heading when nothing applies.
 When adding scope in a later round, state its focus only if it differs from round 1.
 When the user narrows the task in a later round, state the new outcome and boundary as for round 1 and name the earlier criteria they replace.
 
-Do not narrow the review yourself in any round: state a check you emphasize, such as behavior equivalence of a refactoring, as a priority rather than as the only check.
+Except as directed in [Prose round](review-loop.md#prose-round) and for the passes left to it, do not narrow the review yourself in any round: state a check you emphasize, such as behavior equivalence of a refactoring, as a priority rather than as the only check.
 
 When you already ran checks relevant to the subject, such as tests or browser measurements, list them with their results and what you did not verify under a `Host checks:` heading after the focus.

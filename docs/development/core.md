@@ -19,7 +19,7 @@ Limit follow-up prompts to the later-round rules, the working-tree changes since
 
 Send the review method, `skills/agent-review/review-method.md`, in the full prompt; it owns the review criteria, finding verification, severity, and result categories.
 Keep the rules for composing the request-specific focus in the runtime focus document; the host sends the composed focus as review input.
-Tell the reviewer that the focus sets priorities and narrows the method only where it says so explicitly.
+Tell the reviewer that the focus sets priorities and narrows the method or leaves its passes to a later round only where it says so explicitly.
 Tell the reviewer to use the method and the response contract instead of loading other review skills.
 Alongside the review method, keep in the prompt only the reviewer role, the read-only rule, the rule on other review skills, the mapping of the method's results to the response contract, and the response contract.
 Have the reviewer explain the verdict in `approval_reason` and report the checks it ran and its residual risk in `verification`.
@@ -29,8 +29,9 @@ Start every follow-up prompt with the later-round rules, so that host text after
 
 - verify the host's changes, the invariants and consumers they affect, including documentation of changed behavior, and the host's rebuttals;
 - check changes that implement the reviewer's own recommendations as strictly as any other change;
-- review new review input, when the round has it, by every pass of the method;
-- skip, for each pass, only material that the pass already covered and the changes do not affect;
+- review new review input, when the round has it, by every pass of the method except those that the focus leaves to a later round or the round's input excludes;
+- do not run a pass that the focus leaves to a later round until a round asks for it;
+- skip, for each pass the reviewer runs, only material that the pass already covered and the changes do not affect;
 - report the polish skipped in code that a finding rewrites once that finding is settled;
 - leave out of `open_questions` the questions that the host response answers or leaves for the user, unless the reviewer has something new about them.
 

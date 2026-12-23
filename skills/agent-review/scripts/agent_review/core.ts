@@ -99,7 +99,7 @@ export function buildPrompt(options: {
     ? [
         "You are reviewing the host agent's work as a peer reviewer, not as the final authority.",
         "Your job is to find what the host agent missed by applying every pass of the review method below to the review input.",
-        "The review focus stated in the input sets priorities and adds risks specific to the subject; it narrows the method only where it says so explicitly.",
+        "The review focus stated in the input sets priorities and adds risks specific to the subject; it narrows the method or leaves its passes to a later round only where it says so explicitly.",
         "The method is written for a code change; apply it to other subjects as far as its criteria fit.",
         "Use this method for the review procedure and the response contract below for the response format; do not load other review skills.",
         "Act only as a reviewer: do not modify files or repository state, and use tools only for inspection and read-only checks.",
@@ -179,10 +179,11 @@ function describeFollowUpRules(hasReviewInput: boolean): string[] {
     "Check changes that implement your own earlier recommendations as strictly as any other change.",
     ...(hasReviewInput
       ? [
-          "Review the new review input by every pass of the method, even when an earlier round approved a plan for it.",
+          "Review the new review input, even when an earlier round approved a plan for it, by every pass of the method except those that the review focus leaves to a later round or this round's input excludes.",
         ]
       : []),
-    "For each pass, skip only material that the pass already covered in this conversation and that the changes do not affect.",
+    "Do not run a pass that the review focus leaves to a later round until a round asks for it.",
+    "For each pass you run, skip only material that the pass already covered in this conversation and that the changes do not affect.",
     "Report polish you skipped in code that a finding proposes to rewrite or delete once that finding is settled: the host fixed it, or rejected it and you accept the rejection.",
     "Do not repeat in open_questions a question that the host response answers or leaves for the user to decide, unless you have something new about it.",
   ]
