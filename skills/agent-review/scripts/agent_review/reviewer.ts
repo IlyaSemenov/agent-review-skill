@@ -3,8 +3,6 @@ import type {
   AgentErrorCode,
   PermissionMode,
   Session,
-  SessionOptions,
-  TurnResult,
 } from "withagent"
 
 import {
@@ -15,7 +13,7 @@ import {
   parseJsonObject,
   type Review,
 } from "./core.ts"
-import { loadWithagent } from "./runtime.ts"
+import { loadWithagent, type Withagent } from "./runtime.ts"
 
 export const AVAILABLE_AGENTS = ["claude", "codex", "opencode", "pi"] as const
 export type AgentName = (typeof AVAILABLE_AGENTS)[number]
@@ -53,19 +51,10 @@ const REASONS: Partial<Record<AgentErrorCode, string>> = {
   timeout: "timeout",
 }
 
-export type ReviewerSession = Pick<Session, "id" | "close"> & {
-  send(
-    prompt: string,
-    options: { timeoutMs: number },
-  ): Promise<Pick<TurnResult, "text">>
-}
-
-export type OpenReviewerSession = (
-  options: SessionOptions,
-) => Promise<ReviewerSession>
-
 /** Loads the package that opens reviewer sessions, within the time left for the round. */
-export type LoadReviewer = (timeoutMs: number) => Promise<OpenReviewerSession>
+export type LoadReviewer = (
+  timeoutMs: number,
+) => Promise<Withagent["createSession"]>
 
 export type CliReview = Review & { session_id: string }
 
@@ -129,7 +118,7 @@ export async function requestReview(options: {
 
 async function reviewInSession(
   agent: AgentName,
-  session: ReviewerSession,
+  session: Session,
   prompt: string,
   deadline: number,
 ): Promise<Review> {
@@ -236,7 +225,7 @@ function isAgentError(error: unknown): error is AgentError {
 
 async function loadWithagentReviewer(
   timeoutMs: number,
-): Promise<OpenReviewerSession> {
+): Promise<Withagent["createSession"]> {
   const { createSession } = await loadWithagent({ timeoutMs })
   return createSession
 }

@@ -25,7 +25,7 @@ async function withCacheRoot(
 }
 
 describe("runtime dependencies", () => {
-  test("pins the development types to the runtime dependency version", async () => {
+  test("pins the development dependency to the runtime version", async () => {
     const runtime = JSON.parse(
       await readFile(join(RUNTIME_MANIFEST_DIR, "package.json"), "utf8"),
     )

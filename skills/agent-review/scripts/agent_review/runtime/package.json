@@ -2,6 +2,6 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "withagent": "1.0.0"
+    "withagent": "1.1.0"
   }
 }

@@ -5,6 +5,8 @@ import { join } from "node:path"
 import { describe, test } from "node:test"
 import { fileURLToPath } from "node:url"
 
+import { createTestAgents } from "withagent/testing"
+
 import { MAX_TIMEOUT_SECONDS, main, parseArgs, validateArgs } from "./cli.ts"
 import { HOST_RESPONSE_MARKER, OperationalError } from "./core.ts"
 import type { LoadReviewer } from "./reviewer.ts"
@@ -24,17 +26,8 @@ function validPayload() {
 const TREE_A = "a".repeat(40)
 const TREE_B = "b".repeat(40)
 
-function createPromptRecordingReviewer(prompts: string[]): LoadReviewer {
-  return async () => async () => ({
-    id: "review-1",
-    send: async (prompt) => {
-      prompts.push(prompt)
-      return {
-        text: JSON.stringify(validPayload()),
-      }
-    },
-    close: async () => {},
-  })
+function createReviewer() {
+  return createTestAgents({ respond: () => JSON.stringify(validPayload()) })
 }
 
 function captureOutput(): {
@@ -254,22 +247,16 @@ describe("main", () => {
 
   test("emits normalized Unicode JSON for a CLI review", async () => {
     const capture = captureOutput()
-    const loadReviewer: LoadReviewer = async () => async () => ({
-      id: "native",
-      send: async () => ({
-        text: JSON.stringify({
-          ...validPayload(),
-          approval_reason: "Всё хорошо",
-        }),
-      }),
-      close: async () => {},
+    const reviewer = createTestAgents({
+      respond: () =>
+        JSON.stringify({ ...validPayload(), approval_reason: "Всё хорошо" }),
     })
     const exitCode = await main({
       argv: ["--agent", "codex", "--input-file", "round.md"],
       readInputFile: async () => "Review src/auth.ts",
       cwd: "/repo",
       writeStdout: capture.write,
-      loadReviewer,
+      loadReviewer: async () => reviewer.createSession,
     })
     assert.equal(exitCode, 0)
     assert.match(capture.output(), /Всё хорошо/)
@@ -278,21 +265,7 @@ describe("main", () => {
 
   test("resumes a CLI review with a delta prompt", async () => {
     const capture = captureOutput()
-    let resumedSessionId: string | undefined
-    let sentPrompt = ""
-    const loadReviewer: LoadReviewer = async () => async (options) => {
-      resumedSessionId = options.resume
-      return {
-        id: "review-1",
-        send: async (prompt) => {
-          sentPrompt = prompt
-          return {
-            text: JSON.stringify(validPayload()),
-          }
-        },
-        close: async () => {},
-      }
-    }
+    const reviewer = createReviewer()
     const exitCode = await main({
       argv: [
         "--agent",
@@ -305,10 +278,12 @@ describe("main", () => {
       readInputFile: async () => `${HOST_RESPONSE_MARKER}\nAccepted: fixed it.`,
       cwd: "/repo",
       writeStdout: capture.write,
-      loadReviewer,
+      loadReviewer: async () => reviewer.createSession,
     })
     assert.equal(exitCode, 0)
-    assert.equal(resumedSessionId, "review-1")
+    const session = reviewer.sessions[0]
+    const sentPrompt = session?.prompts[0] ?? ""
+    assert.equal(session?.options.resume, "review-1")
     assert.match(sentPrompt, /^In this round, verify the host's changes/)
     assert.match(sentPrompt, /\nHost agent response/)
     assert.doesNotMatch(sentPrompt, /host agent's work/)
@@ -321,7 +296,7 @@ describe("main", () => {
       readInputFile: async () => "Review src/auth.ts",
       cwd: "/repo",
       writeStdout: capture.write,
-      loadReviewer: createPromptRecordingReviewer([]),
+      loadReviewer: async () => createReviewer().createSession,
       takeRoundSnapshot: async () => ({ snapshot: TREE_A }),
     })
     assert.equal(exitCode, 0)
@@ -333,20 +308,13 @@ describe("main", () => {
     try {
       await mkdir(join(root, "repo"))
       let snapshotCwd: string | undefined
-      let reviewerCwd: string | undefined
-      const loadRecordingReviewer = createPromptRecordingReviewer([])
+      const reviewer = createReviewer()
       const exitCode = await main({
         argv: ["--agent", "codex", "--input-file", "round.md", "--cwd", "repo"],
         readInputFile: async () => "Review src/auth.ts",
         cwd: root,
         writeStdout: captureOutput().write,
-        loadReviewer: async (timeoutMs) => {
-          const openSession = await loadRecordingReviewer(timeoutMs)
-          return async (options) => {
-            reviewerCwd = options.cwd
-            return openSession(options)
-          }
-        },
+        loadReviewer: async () => reviewer.createSession,
         takeRoundSnapshot: async (options) => {
           snapshotCwd = options.cwd
           return { snapshot: TREE_A }
@@ -354,7 +322,7 @@ describe("main", () => {
       })
       assert.equal(exitCode, 0)
       assert.equal(snapshotCwd, join(root, "repo"))
-      assert.equal(reviewerCwd, join(root, "repo"))
+      assert.equal(reviewer.sessions[0]?.options.cwd, join(root, "repo"))
     } finally {
       await rm(root, { recursive: true, force: true })
     }
@@ -383,7 +351,7 @@ describe("main", () => {
 
   test("points a resumed review at the changes since the given snapshot", async () => {
     const capture = captureOutput()
-    const prompts: string[] = []
+    const reviewer = createReviewer()
     let since: string | undefined
     const exitCode = await main({
       argv: [
@@ -399,7 +367,7 @@ describe("main", () => {
       readInputFile: async () => `${HOST_RESPONSE_MARKER}\nAccepted: fixed it.`,
       cwd: "/repo",
       writeStdout: capture.write,
-      loadReviewer: createPromptRecordingReviewer(prompts),
+      loadReviewer: async () => reviewer.createSession,
       takeRoundSnapshot: async (options) => {
         since = options.since
         return { snapshot: TREE_B, changes: { from: TREE_A, to: TREE_B } }
@@ -408,7 +376,7 @@ describe("main", () => {
     assert.equal(exitCode, 0)
     assert.equal(since, TREE_A)
     assert.match(
-      prompts[0] ?? "",
+      reviewer.sessions[0]?.prompts[0] ?? "",
       new RegExp(`git diff --no-relative --name-status ${TREE_A} ${TREE_B}`),
     )
     assert.equal(JSON.parse(capture.output()).snapshot, TREE_B)
@@ -416,7 +384,7 @@ describe("main", () => {
 
   test("runs the review and reports a snapshot failure", async () => {
     const capture = captureOutput()
-    const prompts: string[] = []
+    const reviewer = createReviewer()
     const exitCode = await main({
       argv: [
         "--agent",
@@ -431,14 +399,17 @@ describe("main", () => {
       readInputFile: async () => `${HOST_RESPONSE_MARKER}\nAccepted: fixed it.`,
       cwd: "/repo",
       writeStdout: capture.write,
-      loadReviewer: createPromptRecordingReviewer(prompts),
+      loadReviewer: async () => reviewer.createSession,
       takeRoundSnapshot: async () => ({
         snapshot: TREE_B,
         error: "The previous snapshot is missing or is not a tree",
       }),
     })
     assert.equal(exitCode, 0)
-    assert.match(prompts[0] ?? "", /since your previous round are unavailable/)
+    assert.match(
+      reviewer.sessions[0]?.prompts[0] ?? "",
+      /since your previous round are unavailable/,
+    )
     const output = JSON.parse(capture.output())
     assert.equal(output.snapshot, TREE_B)
     assert.match(output.snapshot_error, /missing or is not a tree/)

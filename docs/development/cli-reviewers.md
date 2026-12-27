@@ -9,7 +9,7 @@ Keep the helper's runtime npm dependencies only in `scripts/agent_review/runtime
 
 - Pin exact versions and commit the matching `package-lock.json`.
 - Regenerate the lockfile with `npm install --package-lock-only --ignore-scripts` in that directory after every manifest change.
-- Keep the root `devDependencies` entry for `withagent` at the same exact version; it provides types only.
+- Keep the root `devDependencies` entry for `withagent` at the same exact version; it provides types, and the tests import it.
 - When updating all npm dependencies, include the runtime manifest.
 - After changing the runtime manifest, rerun the live two-round check for every reviewer; mocked tests cannot validate native CLI compatibility.
 
@@ -17,7 +17,7 @@ Keep installation and loading in `scripts/agent_review/runtime.ts`:
 
 - Install the locked dependency set with `npm ci` into `${XDG_CACHE_HOME:-~/.cache}/agent-review/<hash>`, where the hash covers the runtime manifest and lockfile.
 - Install into a temporary sibling directory and rename it into place; treat an existing hash directory as a complete install.
-- Never import runtime dependencies statically, except for their types; load them by resolving from the hash directory.
+- In the helper, never import runtime dependencies statically, except for their types; load them by resolving from the hash directory.
 - Count installation against the round deadline.
 
 ## Boundary
@@ -91,5 +91,6 @@ Verify a permission change live on both a new and a resumed session, with write 
    - timeout behavior;
    - a host sandbox that blocks writes to the reviewer's own files or the network; on macOS, simulate it with `sandbox-exec`, which also blocks `ps`.
 3. Add focused cases to the test suite colocated in `scripts/agent_review/`.
+   Simulate reviewers with `createTestAgents()` from `withagent/testing`.
 4. Update the concrete reviewer list in `skills/agent-review/SKILL.md` and `README.md`, and keep it only there.
 5. Dogfood the reviewer on synthetic material after its focused tests pass.
