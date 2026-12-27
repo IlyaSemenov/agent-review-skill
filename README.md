@@ -104,7 +104,7 @@ The [review helper](skills/agent-review/scripts/agent_review.ts) is a thin execu
 Its implementation separates the review contract, reviewer transport, runtime dependency installation, working-tree snapshots, and CLI composition in [`scripts/agent_review/`](skills/agent-review/scripts/agent_review/).
 It runs one review round per invocation; the calling agent drives the loop.
 
-For CLI review, it drives the reviewer's native CLI through [`@agentex/agent`](https://github.com/dynamismlabs/agentex/tree/main/packages/agent) and continues the reviewer's own session in later rounds.
+For CLI review, it drives the reviewer's native CLI through [withagent](https://github.com/IlyaSemenov/withagent) and continues the reviewer's own session in later rounds.
 With `--agent manual`, the same orchestrator builds the reviewer prompt without launching another process.
 
 Each invocation:
@@ -145,7 +145,7 @@ When the review subject is large but not already materialized as a project file,
 - In sandboxed environments, the reviewer's login may be unavailable even when it works in your normal shell.
   In that case, the agent may need to rerun the helper with escalation.
 - The skill treats every CLI reviewer as a user-selected trusted local agent.
-  Codex reviewers run in a read-only sandbox and cannot write any files.
+  Codex reviewers run in a read-only sandbox without your MCP servers and cannot write any files.
   Claude Code reviewers have only read, shell, and web tools, and their shell commands run in Claude Code's sandbox, which blocks writes to the project; your own Claude Code sandbox exceptions still apply.
   OpenCode and pi reviewers run noninteractively with every local tool permission approved, so they can execute commands and modify project files; for them the review-only prompt is a behavioral contract rather than a security boundary.
 - Each CLI round times out after 900 seconds unless you ask for a different limit.

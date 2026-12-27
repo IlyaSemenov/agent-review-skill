@@ -6,12 +6,6 @@ import { fileURLToPath } from "node:url"
 import { parseArgs as parseNodeArgs } from "node:util"
 
 import {
-  type AgentName,
-  AVAILABLE_AGENTS,
-  type LoadReviewer,
-  requestReview,
-} from "./agentex.ts"
-import {
   buildPrompt,
   errorMessage,
   HOST_RESPONSE_MARKER,
@@ -19,6 +13,12 @@ import {
   parseRoundInput,
   type RoundInput,
 } from "./core.ts"
+import {
+  type AgentName,
+  AVAILABLE_AGENTS,
+  type LoadReviewer,
+  requestReview,
+} from "./reviewer.ts"
 import { SNAPSHOT_PATTERN, takeRoundSnapshot } from "./snapshot.ts"
 
 const DEFAULT_TIMEOUT_SECONDS = 900

@@ -5,9 +5,9 @@ import { join } from "node:path"
 import { describe, test } from "node:test"
 import { fileURLToPath } from "node:url"
 
-import type { LoadReviewer } from "./agentex.ts"
 import { MAX_TIMEOUT_SECONDS, main, parseArgs, validateArgs } from "./cli.ts"
 import { HOST_RESPONSE_MARKER, OperationalError } from "./core.ts"
+import type { LoadReviewer } from "./reviewer.ts"
 
 function validPayload() {
   return {
@@ -26,15 +26,11 @@ const TREE_B = "b".repeat(40)
 
 function createPromptRecordingReviewer(prompts: string[]): LoadReviewer {
   return async () => async () => ({
-    sessionId: "review-1",
+    id: "review-1",
     send: async (prompt) => {
       prompts.push(prompt)
       return {
-        summary: JSON.stringify(validPayload()),
-        costUsd: null,
-        status: "completed",
-        errorCode: null,
-        errorMessage: null,
+        text: JSON.stringify(validPayload()),
       }
     },
     close: async () => {},
@@ -259,16 +255,12 @@ describe("main", () => {
   test("emits normalized Unicode JSON for a CLI review", async () => {
     const capture = captureOutput()
     const loadReviewer: LoadReviewer = async () => async () => ({
-      sessionId: "native",
+      id: "native",
       send: async () => ({
-        summary: JSON.stringify({
+        text: JSON.stringify({
           ...validPayload(),
           approval_reason: "Всё хорошо",
         }),
-        costUsd: null,
-        status: "completed",
-        errorCode: null,
-        errorMessage: null,
       }),
       close: async () => {},
     })
@@ -289,17 +281,13 @@ describe("main", () => {
     let resumedSessionId: string | undefined
     let sentPrompt = ""
     const loadReviewer: LoadReviewer = async () => async (options) => {
-      resumedSessionId = options.sessionId
+      resumedSessionId = options.resume
       return {
-        sessionId: "review-1",
+        id: "review-1",
         send: async (prompt) => {
           sentPrompt = prompt
           return {
-            summary: JSON.stringify(validPayload()),
-            costUsd: null,
-            status: "completed",
-            errorCode: null,
-            errorMessage: null,
+            text: JSON.stringify(validPayload()),
           }
         },
         close: async () => {},
@@ -352,8 +340,8 @@ describe("main", () => {
         readInputFile: async () => "Review src/auth.ts",
         cwd: root,
         writeStdout: captureOutput().write,
-        loadReviewer: async (agent, timeoutMs) => {
-          const openSession = await loadRecordingReviewer(agent, timeoutMs)
+        loadReviewer: async (timeoutMs) => {
+          const openSession = await loadRecordingReviewer(timeoutMs)
           return async (options) => {
             reviewerCwd = options.cwd
             return openSession(options)

@@ -6,7 +6,7 @@ Keep runtime steps and examples in `skills/agent-review/user-relay.md`; do not d
 
 ## Invariants
 
-Treat `manual` as a user-relay transport, not as an agentex transport: it owns no reviewer process or session.
+Treat `manual` as a user-relay transport, not as a CLI transport: it owns no reviewer process or session.
 Keep user relay host- and reviewer-agnostic and never present it as a fallback for a particular CLI reviewer.
 Signal later rounds with `--follow-up` instead of a session id.
 

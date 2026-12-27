@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 
 import { OperationalError } from "./core.ts"
 
-export type Agentex = typeof import("@agentex/agent")
+export type Withagent = typeof import("withagent")
 
 export const RUNTIME_MANIFEST_DIR = fileURLToPath(
   new URL("./runtime/", import.meta.url),
@@ -31,18 +31,17 @@ export type RunNpm = (
 ) => Promise<void>
 
 /**
- * Loads `@agentex/agent` from the runtime dependency cache, installing the locked dependency set on first use.
- * Replace this module with a pinned `npx -y` invocation only once an agentex binary covers every reviewer and lost-session detection: https://github.com/dynamismlabs/agentex/issues/3
+ * Loads `withagent` from the runtime dependency cache, installing the locked dependency set on first use.
  */
-export async function loadAgentex(options: {
+export async function loadWithagent(options: {
   timeoutMs: number
   cacheRoot?: string
   runNpm?: RunNpm
-}): Promise<Agentex> {
+}): Promise<Withagent> {
   const installDir = await ensureRuntimeDependencies(options)
   const require = createRequire(join(installDir, "package.json"))
-  const entry = require.resolve("@agentex/agent")
-  return (await import(pathToFileURL(entry).href)) as Agentex
+  const entry = require.resolve("withagent")
+  return (await import(pathToFileURL(entry).href)) as Withagent
 }
 
 /**

@@ -7,7 +7,7 @@ import { describe, test } from "node:test"
 
 import {
   ensureRuntimeDependencies,
-  loadAgentex,
+  loadWithagent,
   RUNTIME_MANIFEST_DIR,
   type RunNpm,
   runtimeManifestHash,
@@ -36,8 +36,8 @@ describe("runtime dependencies", () => {
       ),
     )
     assert.equal(
-      development.devDependencies["@agentex/agent"],
-      runtime.dependencies["@agentex/agent"],
+      development.devDependencies.withagent,
+      runtime.dependencies.withagent,
     )
   })
 
@@ -88,13 +88,13 @@ describe("runtime dependencies", () => {
       const packageDir = join(
         cacheRoot,
         await runtimeManifestHash(),
-        "node_modules/@agentex/agent",
+        "node_modules/withagent",
       )
       await mkdir(join(packageDir, "dist"), { recursive: true })
       await writeFile(
         join(packageDir, "package.json"),
         JSON.stringify({
-          name: "@agentex/agent",
+          name: "withagent",
           type: "module",
           exports: {
             ".": { import: "./dist/index.js", default: "./dist/index.js" },
@@ -103,17 +103,20 @@ describe("runtime dependencies", () => {
       )
       await writeFile(
         join(packageDir, "dist/index.js"),
-        'export const getProvider = () => "cached"\n',
+        'export const createSession = () => "cached"\n',
       )
 
-      const agentex = await loadAgentex({
+      const withagent = await loadWithagent({
         timeoutMs: 1_000,
         cacheRoot,
         runNpm: async () => {
           throw new Error("a completed install must not run npm")
         },
       })
-      assert.equal((agentex.getProvider as unknown as () => string)(), "cached")
+      assert.equal(
+        (withagent.createSession as unknown as () => string)(),
+        "cached",
+      )
     })
   })
 

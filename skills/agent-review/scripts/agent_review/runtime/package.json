@@ -2,6 +2,6 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@agentex/agent": "0.0.45"
+    "withagent": "1.0.0"
   }
 }

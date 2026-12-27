@@ -6,7 +6,7 @@ This path runs the selected reviewer's locally installed CLI through the helper.
 
 Before the first CLI round, tell the user that the selected reviewer receives the review input.
 
-- For Codex, explain that the reviewer runs in a read-only sandbox: it can read files, run inspection commands, and use the network, but cannot write any files.
+- For Codex, explain that the reviewer runs in a read-only sandbox: it can read files, run inspection commands, and use the network, but cannot write any files or use the configured MCP servers.
 - For Claude Code, explain that the reviewer has only read, shell, and web tools, and its shell commands run in a sandbox that blocks writes to the project; the user's own Claude Code sandbox exceptions still apply.
 - For OpenCode and pi, explain that the helper runs the reviewer with all local tool permissions approved, so it can execute commands and modify project files even though the review prompt explicitly prohibits changes.
 

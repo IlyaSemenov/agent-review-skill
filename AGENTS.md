@@ -19,7 +19,7 @@ One review is a sequence of rounds controlled by the host agent:
 When the reviewed subject is a plan that the host then implements, the same reviewer conversation continues with each implemented part before the host commits it.
 
 `scripts/agent_review.ts` implements one round of this process.
-In this documentation, **core** means its transport-independent behavior, while **agentex transport** means the shared CLI-review execution path.
+In this documentation, **core** means its transport-independent behavior, while **CLI transport** means the shared CLI-review execution path.
 
 Keep `scripts/agent_review.ts` as a thin executable entrypoint.
 Keep the implementation and its colocated tests in `scripts/agent_review/`.
@@ -42,7 +42,7 @@ Classify the requested change by where it acts in the review flow, then read the
 
 - Changes to helper input, prompt construction shared by both review paths, round behavior, working-tree snapshots, response fields, normalization, retries, timeout, or helper output: read [Core development](docs/development/core.md).
 - Changes to `--agent manual`, user relay, relay prompts, or lenient interpretation of pasted reviewer responses: read both [User-relay development](docs/development/user-relay.md) and [Core development](docs/development/core.md).
-- Changes to how a named reviewer is invoked, resumed, parsed, registered, or diagnosed, or to the helper's runtime dependencies: read [agentex development](docs/development/agentex.md).
+- Changes to how a named reviewer is invoked, resumed, parsed, registered, or diagnosed, or to the helper's runtime dependencies: read [CLI reviewer development](docs/development/cli-reviewers.md).
 - Changes to instructions followed by a host running the installed skill: edit the matching runtime document selected by `skills/agent-review/SKILL.md` and read the development document for the behavior being documented.
 - Changes to review criteria, finding verification, or severity: change `skills/top-down-review/review-method.md` in [top-down-review](https://github.com/IlyaSemenov/top-down-review-skill), then run `bun run sync-review-method`.
   Never edit `skills/agent-review/review-method.md` here.
