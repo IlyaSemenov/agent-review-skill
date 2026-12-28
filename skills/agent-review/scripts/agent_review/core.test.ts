@@ -94,6 +94,19 @@ describe("prompt construction", () => {
     assert.doesNotMatch(prompt, /approval_reason:/)
   })
 
+  test("gives a continuation the same rules with and without new review input", () => {
+    const [rules1, rules2] = [undefined, "Also inspect Y"].map(
+      (reviewInput) =>
+        buildPrompt({
+          followUp: true,
+          reviewMethod: "# Review method",
+          reviewInput,
+          hostResponse: "Fixed X",
+        }).split("\nHost agent response")[0],
+    )
+    assert.equal(rules1, rules2)
+  })
+
   test("points a continuation at the working-tree changes since the previous round", () => {
     const prompt = buildPrompt({
       followUp: true,

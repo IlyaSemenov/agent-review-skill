@@ -28,10 +28,8 @@ Have the reviewer report problems it runs into in the review's prompts and input
 Start every follow-up prompt with the later-round rules, so that host text after them can replace them for one round, as a meta-review does:
 
 - verify the host's changes, the invariants and consumers they affect, including documentation of changed behavior, and the host's rebuttals;
-- check changes that implement the reviewer's own recommendations as strictly as any other change;
-- review new review input, when the round has it, by every pass of the method except those that the focus leaves to a later round or the round's input excludes;
-- do not run a pass that the focus leaves to a later round until a round asks for it;
-- skip, for each pass the reviewer runs, only material that the pass already covered and the changes do not affect;
+- run every pass of the method that the focus and the round's input allow, and a pass that the focus leaves to a later round only once a round asks for it;
+- in each pass, skip only material that it already covered and that the changes do not affect; new or changed material is not covered, even when it is a fix the reviewer recommended or implements a plan it approved;
 - report the polish skipped in code that a finding rewrites once that finding is settled;
 - leave out of `open_questions` the questions that the host response answers or leaves for the user, unless the reviewer has something new about them.
 
