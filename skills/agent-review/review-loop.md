@@ -148,19 +148,20 @@ Keep the reviewer session when refreshing the soft budget.
 
 ## Prose round
 
-The prose round is a separate round that checks how the change reads, such as its texts, names, and the order of its tests.
-When the subject is a change to project files, such as a diff, a commit, a branch, or uncommitted changes, run a prose round in the same reviewer session after the exchange on the other issues stops, even when the reviewer has approved.
-Skip it when no item listed below applies to the change.
-When the user asked to focus the review on texts, or the change consists of texts, such as documentation or prompts, apart from minor edits that accompany them, put the list and the requests below into the round that first reviews the change, such as round 1 or the round that sends an implemented part of a plan, instead of running a separate round.
-Otherwise, run it as a separate round that checks only the items listed below; no earlier round replaces it.
-Before the round that first reviews the change, decide which of these cases applies, since the focus of that round leaves some passes to a separate prose round, as [Review focus](review-focus.md) describes.
+The prose round checks how a change to project files reads, including its texts, names, and the order of its code and tests.
+Run it as a separate round in the same reviewer session after the exchange on the other issues stops, even when the change is small or the reviewer has approved it.
+Skip it only when, at that point, no item listed below applies to the change.
+
+Put the list and the requests below into the round that first reviews the change instead only when the user asked to focus the review on texts, or the change consists of texts, such as documentation or prompts, apart from minor edits that accompany them.
+This may be round 1 or the round that introduces an implemented part of a plan.
+Decide whether to combine the rounds before it, since its focus leaves some passes to a separate prose round, as [Review focus](review-focus.md) describes.
 
 Above the response marker, list the items to check, without describing any of them as done or correct:
 
 - texts the change touches, such as user-facing and internal documentation, release notes, and product messages, each with the document that holds the project's convention for its kind, if any;
 - documentation that describes the changed behavior, even where the change does not touch it;
 - changed comments;
-- new and moved functions, tests, and test groups;
+- new and moved declarations, tests, test groups, and other code that has a logical place among its neighbors;
 - texts you will publish with the change, such as a commit message or an MR/PR description.
 
 Ask the reviewer to apply the method's Documentation, Placement, Naming, and Prose checks to the listed items, and to check the texts published with the change as [Review focus](review-focus.md) describes.
