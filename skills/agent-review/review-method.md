@@ -57,7 +57,7 @@ The checks below are not exhaustive: when you notice a risk outside them, check 
 - Report anything the change adds that is not needed as a finding, not as an alternative:
   - a second source of truth for the same rule or value;
   - state or a handler that an existing owner already covers;
-  - logic that duplicates an existing function, component, or library utility instead of reusing it;
+  - logic that duplicates an existing function, component, or library utility, or other code in the change, such as one rule implemented in two files;
   - a layer that can be removed;
   - an abstraction or flexibility without a concrete use.
 - Report runtime code as a finding when a declarative mechanism the project uses, such as CSS, a schema constraint, or a type, fully expresses the same behavior.
@@ -133,17 +133,17 @@ The checks below are not exhaustive: when you notice a risk outside them, check 
 
 #### Placement
 
-Check that each addition stands where its reader looks for it, not where it was convenient to append:
+Check that each addition stands where its reader looks for it, not where it was convenient to add:
 
 - A text fits the reader and purpose of its document and of the passage it joins: an implementation or maintenance detail does not belong in a user-facing description of behavior.
 - An added text matches the level of detail of the neighboring sections: a paragraph about one rare case in a section that describes every other case in one line is a finding.
-- A function, a test, or a `describe` block takes its place in the logical order of its file, such as happy path → main contract → errors → edge cases.
-  The diff does not show this order: for each file where the change adds one, read the names of the existing ones in file order and check that each addition stands at its logical place among them.
-  An addition appended at the end of its file or block is a finding unless the end is its logical place.
+- New and moved code takes its logical place in its file: a declaration near related ones, a call among similar calls, and a test or a `describe` block in an order such as happy path → main contract → errors → edge cases.
+  Read the surrounding file or block in order to see where each addition belongs.
+  Report an addition, especially one at the very start or end, when you can name a more logical place and what makes it so, such as the group of constants it belongs to.
 
 #### Naming
 
-- Check every new or changed name: types, functions, variables, files, options, keys, and fields.
+- For every new or renamed type, function, variable, file, option, key, or field, determine its purpose from the code, and check that in its context the name makes this purpose clear and tells it apart from similar code.
   A name that is vague, inaccurate, distorts the domain model, or breaks the project's naming pattern is an issue, not a matter of taste.
 - For each new name of a domain entity or concept — in identifiers, comments, user-facing texts, and documentation — search with `rg` for how it is already named in the schema, types, API, documentation, and UI.
   Local names of variables and helpers need no search.
@@ -183,8 +183,8 @@ An open product decision stays an open question under an explicit assumption, se
 If confirmation needs a runtime check you did not run, report a residual risk and name the check.
 
 Propose the minimal change that achieves the required outcome only after checking that it works in the proposed form.
-When the finding prescribes a specific shape of the fix, sketch it against the actual code and check it on every use of the API or value it changes, such as other callers and chained calls, not only where the problem shows.
-When no change passes this check, give the outcome and leave the form of the fix open.
+Before prescribing a specific fix, sketch it against the actual code and check every use of the API, value, or shared state it changes, including other callers, chained calls, and readers that do not set the state.
+If the check fails or remains incomplete, state the required outcome and leave the form of the fix open.
 
 ## Results
 
