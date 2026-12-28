@@ -38,7 +38,9 @@ Do not number rounds or mention reviewer session ids in user-facing text.
 Treat the reviewer as a peer rather than the final authority.
 Accept useful criticism and update the artifact.
 Reject criticism that is mistaken, overspecified, or based on a wrong assumption.
-Reject an issue when the change neither introduces nor materially worsens the problem and its task does not require solving it; report material problems of this kind under **Outside the task**.
+Judge a problem reported in `open_questions` like an issue.
+Reject an issue when the change neither introduces nor materially worsens the problem, the task does not require solving it, and the change can be correct while the problem remains; report material problems of this kind under **Outside the task**.
+When failures you need to fix share a cause, fix the cause instead of each failure.
 
 Before accepting an issue about a failure, such as an error, a lost value, a wrong result, or a step that does not work, name the use that fails:
 
@@ -178,7 +180,7 @@ Use one concise line per issue and omit empty groups.
 
 - **Fixed** — accepted issues applied to the artifact.
 - **Dropped** — withdrawn, mistaken, or disproven issues that need no change, and issues rejected as outside the task that are not material.
-- **Outside the task** — confirmed material problems that the task does not require solving: those the change does not introduce or materially worsen, and those that fail no use named in [Judge each round](#judge-each-round), whether the reviewer raised them as issues or in `open_questions`; state for each whether the change introduces it.
+- **Outside the task** — confirmed material problems that [Judge each round](#judge-each-round) puts outside the task; state for each whether the change introduces it.
 - **Unresolved** — genuine disagreements and unanswered user decisions that remain for the user to judge.
 - **Checked** — material checks that you or the reviewer ran, each with its result and who ran it.
 - **Not verified** — material residual risk from the reviewer's `verification` that neither a later round nor your own checks covered, checks left to a prose round that did not run, and claims in your changes that remain unverified.
