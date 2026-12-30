@@ -11,13 +11,14 @@ Keep responsibility for deciding which feedback to accept, reject, or discuss.
 ## Choose the runtime branch
 
 Act as the host agent running the skill.
-The external reviewer follows the generated review prompt and does not read this skill.
+The external reviewer follows the review request and does not read this skill, except the files in `for-reviewer/` when the request tells it to.
 
-- If the user explicitly requests user relay, read [Review via user relay](user-relay.md) and [Review loop](review-loop.md).
-- Otherwise, read [Review via CLI](cli-review.md), [Review loop](review-loop.md), and any matching host and reviewer guidance selected below.
+- If the user explicitly requests user relay, read [Review via user relay](review-paths/user-relay.md) and [Review loop](review-loop.md).
+- If you run inside bb and the user asks to run the reviewer in a bb thread, read [Review in a bb thread](review-paths/bb.md) and [Review loop](review-loop.md).
+- Otherwise, read [Review via CLI](review-paths/cli.md), [Review loop](review-loop.md), and any matching host and reviewer guidance selected below.
 
 Load only the common documents for the selected review path and its applicable host and reviewer documents.
-If neither user relay nor a CLI reviewer is named, or the choice is ambiguous, ask the user instead of guessing.
+If neither user relay nor a reviewer is named, or the choice is ambiguous, ask the user instead of guessing.
 
 ## CLI reviewers
 
@@ -29,17 +30,16 @@ Available review agents, by their `--agent` identifier:
 - `pi` (pi) — read [pi reviewer guidance](reviewers/pi.md).
 
 Map a naturally named reviewer to the identifier on the left.
-Pass the selected identifier, or `manual`, through the required `--agent` flag on every round.
+When using the helper, pass the selected identifier, or `manual`, through the required `--agent` flag on every round.
 CLI review requires Node.js 22.18 or newer, `npm`, first-run network access, the selected reviewer's CLI on `PATH`, and its authentication in the normal local environment.
 
 ## Select host guidance
 
-When running the CLI path, also read the document matching the host environment:
+For CLI review, read the matching host document below.
+If none matches, run the helper in the foreground with the required permissions.
 
 - Claude Code host: read [Claude Code host guidance](hosts/claude-code.md).
 - Codex host: read [Codex host guidance](hosts/codex.md).
-
-If no host document exists, run the helper in the foreground with the required permissions.
 
 ## Identify the review subject
 
@@ -52,7 +52,7 @@ State the choice to the user with the subject.
 State the subject and compose the review focus according to [Review focus](review-focus.md).
 If the subject is a plan that you will implement yourself, also follow [Plan and implementation](plan-and-implementation.md).
 
-For repository changes reviewed via CLI, instruct the reviewer to run the exact diff command rather than pasting a captured diff.
+For repository changes, unless reviewed via user relay, instruct the reviewer to run the exact diff command rather than pasting a captured diff.
 When the reviewer runs a diff command for a working-tree review, also instruct it to run `git status --short` and inspect every in-scope change that the diff command does not show, such as an untracked file or, under `git diff`, a change added to the index.
 Leave finding these changes to the reviewer; do not list the files that contain them.
 When the working tree contains changes outside the subject, state the subject's boundary instead, such as its paths.

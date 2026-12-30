@@ -12,6 +12,9 @@ const execFileAsync = promisify(execFile)
 /** A Git object name: SHA-1 or SHA-256 in lowercase hex. */
 export const SNAPSHOT_PATTERN = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/
 
+/** The longest time that recording a snapshot may take. */
+export const MAX_SNAPSHOT_MS = 60_000
+
 /** The working-tree state of one round: its snapshot, the changes since the previous one, or why either is missing. */
 type RoundSnapshot = {
   snapshot?: string
@@ -45,7 +48,7 @@ export async function takeRoundSnapshot(options: {
   if (snapshot === undefined) {
     return {
       error:
-        "--since-snapshot was given, but the review working directory is not in a Git work tree",
+        "A previous snapshot was given, but the review working directory is not in a Git work tree",
     }
   }
   try {

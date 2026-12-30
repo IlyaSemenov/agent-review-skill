@@ -64,7 +64,7 @@ Supply the changes to the review subject:
 
 Omit `--since-snapshot` in the round that introduces a new review subject, such as the next commit in a series or an implemented part of a plan.
 
-Write every later round's input to a new file that contains the response marker line, as described in [Review loop](review-loop.md).
+Write every later round's input to a new file that contains the response marker line, as described in [Review loop](../review-loop.md).
 With `--since-snapshot`, the helper gives the reviewer commands that show the working-tree changes since its previous round, when it can compute them; do not paste diffs into the host response.
 Do not give a diff command for the subject under review in such a round, even when its changes have been staged or committed since: the snapshots compare file contents regardless of the index and commits, and your command would conflict with the helper's.
 Give a command only for new scope that the reviewer has not received yet.

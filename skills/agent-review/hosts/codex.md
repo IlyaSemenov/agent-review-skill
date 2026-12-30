@@ -5,7 +5,7 @@ Apply these rules only when you (the host agent) are Codex.
 ## Run the helper with escalation
 
 The helper sends the review input (a diff, plan, or file paths — i.e. private project context) to the selected reviewer CLI, which may relay it to an external service.
-Request sandbox escalation for every helper round without asking for confirmation beyond what [Review via CLI](../cli-review.md) requires.
+Request sandbox escalation for every helper round without asking for confirmation beyond what [Review via CLI](../review-paths/cli.md) requires.
 A user's rule that allows the helper command lets it run without an approval request.
 
 ## Track yielded helper commands

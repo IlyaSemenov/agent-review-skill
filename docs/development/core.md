@@ -4,10 +4,14 @@ This document records ownership and invariants for `scripts/agent_review/core.ts
 Keep runtime review procedure in the documents linked from `skills/agent-review/SKILL.md`.
 
 Read [User-relay development](user-relay.md) for invariants unique to `--agent manual`.
+Review in a bb thread does not use the helper, but shares the reviewer rules and the working-tree snapshots described here; read [bb thread development](bb-threads.md) for its invariants.
 
 ## Ownership
 
-Keep the transport-independent review contract in `core.ts`: round input parsing, prompt construction, JSON extraction, normalization, and parse-repair prompts.
+Keep the reviewer's role, the read-only rule, and the meaning of the response fields in `skills/agent-review/for-reviewer/rules.md`, and the rules for later rounds in `skills/agent-review/for-reviewer/later-rounds.md`.
+The helper includes these files in its prompts, and a reviewer in a bb thread reads them directly.
+Keep the JSON schema, the response marker, and the prompt text about the user-relay token in `core.ts`.
+Keep the rest of the transport-independent review contract in `core.ts`: round input parsing, prompt construction, JSON extraction, normalization, and parse-repair prompts.
 Keep argument parsing, validation, input-file reading, standard output, normalized output, and top-level composition in `cli.ts`.
 Keep reviewer sessions, the round deadline, retries, and transport failure classification in `reviewer.ts`, runtime dependency installation in `runtime.ts`, and working-tree snapshots in `snapshot.ts`.
 
@@ -17,11 +21,12 @@ Build a full prompt for the first round and a follow-up prompt for each later ro
 Tell the reviewer in the full prompt not to modify files or repository state and to use tools only for inspection and read-only checks.
 Limit follow-up prompts to the later-round rules, the working-tree changes since the previous round, the host response, new review scope, and per-round values that changed.
 
-Send the review method, `skills/agent-review/review-method.md`, in the full prompt; it owns the review criteria, finding verification, severity, and result categories.
+Send the review method, `skills/agent-review/for-reviewer/review-method.md`, in the full prompt; it owns the review criteria, finding verification, severity, and result categories.
 Keep the rules for composing the request-specific focus in the runtime focus document; the host sends the composed focus as review input.
 Tell the reviewer that the focus sets priorities and narrows the method or leaves its passes to a later round only where it says so explicitly.
 Tell the reviewer to use the method and the response contract instead of loading other review skills.
-Alongside the review method, keep in the prompt only the reviewer role, the read-only rule, the rule on other review skills, the mapping of the method's results to the response contract, and the response contract.
+Alongside the review method, keep in the prompt only the reviewer rules and the representation of the response in JSON.
+In the reviewer rules, keep only the reviewer role, the read-only rule, the rule on other review skills, and the mapping of the method's results to the response fields.
 Have the reviewer explain the verdict in `approval_reason` and report the checks it ran and its residual risk in `verification`.
 Have the reviewer report problems it runs into in the review's prompts and input in `process_feedback`, each once per conversation, and leave it empty otherwise; accept a response without the field as one with an empty list.
 
@@ -58,17 +63,22 @@ Return the reviewer's native session id in normalized CLI output.
 
 Before sending the prompt of a CLI round whose working directory is in a Git work tree, record the working tree, including untracked files that are not ignored, as a tree object, and return its name as `snapshot`.
 Stage into a temporary copy of the index inside the Git directory, with Git hooks disabled, so that Git leaves the repository's index and working tree untouched; clean and process filters configured in the repository still run.
-Bound recording by a tenth of the round budget, at most 60 seconds, and count it against the round deadline.
+Bound recording by `MAX_SNAPSHOT_MS`.
+In the helper, also bound it by a tenth of the round budget, and count it against the round deadline.
 Take no snapshots for `--agent manual`.
 
-Accept `--since-snapshot` only together with `--resume-session-id`.
-With it, tell the reviewer after the later-round rules one of these:
+The snapshot command, `snapshot_cli.ts`, takes the same snapshots and prints the same text about the changes for reviews that run without the helper, such as in a bb thread.
+Keep the code for both shared with the helper.
+The helper takes the previous snapshot as `--since-snapshot`, only together with `--resume-session-id`, and reports a failure as `snapshot_error`; the snapshot command uses `--since` and `error`.
+
+Given a previous snapshot, produce one of the following instructions for the reviewer.
+In helper prompts, place it after the rules for later rounds.
 
 - to list the changes with `git diff --no-relative --name-status <previous> <current>`, then diff the listed paths within the review subject, if any, as `':(top,literal)<path>'` pathspecs and verify every hunk in them, including hunks the host response does not mention, finding what changed through this diff rather than by rerunning the commands of earlier review input that show the whole subject;
 - that the working tree matches the previous snapshot;
 - that the changes are unavailable in this round, so it checks the current review subject, as defined by the latest review input, for changes the host response does not mention.
 
-Never fail a round because of a snapshot: when recording fails, or the previous snapshot cannot be looked up or is not a tree, run the round without the missing parts and return the reason as `snapshot_error`.
+Never fail a round because of a snapshot: when recording fails, or the previous snapshot cannot be looked up or is not a tree, run the round without the missing parts and return the reason.
 Treat only Git's "not a git repository" error as the absence of a work tree, and accept as the previous snapshot only a tree object itself, not a commit or tag that peels to one.
 
 ## Host-specific behavior

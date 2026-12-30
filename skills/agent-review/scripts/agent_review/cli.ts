@@ -19,16 +19,19 @@ import {
   type LoadReviewer,
   requestReview,
 } from "./reviewer.ts"
-import { SNAPSHOT_PATTERN, takeRoundSnapshot } from "./snapshot.ts"
+import {
+  MAX_SNAPSHOT_MS,
+  SNAPSHOT_PATTERN,
+  takeRoundSnapshot,
+} from "./snapshot.ts"
 
 const DEFAULT_TIMEOUT_SECONDS = 900
-const MAX_SNAPSHOT_MS = 60_000
 export const MAX_TIMEOUT_SECONDS = Math.floor(2_147_483_647 / 1_000)
 
 const MANUAL_AGENT = "manual"
-const REVIEW_METHOD_PATH = fileURLToPath(
-  new URL("../../review-method.md", import.meta.url),
-)
+const REVIEW_METHOD_PATH = resolveSkillPath("for-reviewer/review-method.md")
+const RULES_PATH = resolveSkillPath("for-reviewer/rules.md")
+const LATER_RULES_PATH = resolveSkillPath("for-reviewer/later-rounds.md")
 
 export type CliArgs = {
   agent: AgentName | typeof MANUAL_AGENT
@@ -237,11 +240,15 @@ export async function main(
     )
   }
 
-  const reviewMethod = await readFile(REVIEW_METHOD_PATH, "utf8")
+  const [rules, reviewMethod] = await Promise.all([
+    readFile(followUp ? LATER_RULES_PATH : RULES_PATH, "utf8"),
+    readFile(REVIEW_METHOD_PATH, "utf8"),
+  ])
   if (args.agent === MANUAL_AGENT) {
     writeStdout(
       buildPrompt({
         followUp,
+        rules,
         reviewMethod,
         reviewInput: input.reviewInput,
         hostResponse: input.hostResponse,
@@ -277,6 +284,7 @@ export async function main(
   })
   const prompt = buildPrompt({
     followUp,
+    rules,
     reviewMethod,
     reviewInput: input.reviewInput,
     hostResponse: input.hostResponse,
@@ -309,6 +317,10 @@ export async function main(
       operational.reason === "timeout" ? timeoutSeconds : undefined,
     )
   }
+}
+
+function resolveSkillPath(name: string): string {
+  return fileURLToPath(new URL(`../../${name}`, import.meta.url))
 }
 
 async function isDirectory(path: string): Promise<boolean> {

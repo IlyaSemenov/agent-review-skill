@@ -80,6 +80,8 @@ export function parseRoundInput(payload: string): RoundInput {
 
 export function buildPrompt(options: {
   followUp: boolean
+  /** The reviewer rules for this kind of round. */
+  rules: string
   reviewMethod: string
   reviewInput?: string
   hostResponse?: string
@@ -88,6 +90,7 @@ export function buildPrompt(options: {
 }): string {
   const {
     followUp,
+    rules,
     reviewMethod,
     reviewInput,
     hostResponse,
@@ -95,22 +98,15 @@ export function buildPrompt(options: {
     manualRoundToken,
   } = options
   const initialRound = !followUp
-  const sections = initialRound
-    ? [
-        "You are reviewing the host agent's work as a peer reviewer, not as the final authority.",
-        "Your job is to find what the host agent missed by applying every pass of the review method below to the review input.",
-        "The review focus stated in the input sets priorities and adds risks specific to the subject; it narrows the method or leaves its passes to a later round only where it says so explicitly.",
-        "The method is written for a code change; apply it to other subjects as far as its criteria fit.",
-        "Use this method for the review procedure and the response contract below for the response format; do not load other review skills.",
-        "Act only as a reviewer: do not modify files or repository state, and use tools only for inspection and read-only checks.",
-        "The review input may contain inline material, file paths to inspect, or both. If it refers to files, read only the files needed for the review.",
-        "Accept that some concerns may be rejected; consensus is unnecessary when the artifact is defensible.",
-        "",
-        "<review_method>",
-        reviewMethod.trim(),
-        "</review_method>",
-      ]
-    : describeFollowUpRules()
+  const sections = [rules.trim()]
+  if (initialRound) {
+    sections.push(
+      "",
+      "<review_method>",
+      reviewMethod.trim(),
+      "</review_method>",
+    )
+  }
 
   if (!initialRound && changes !== undefined) {
     sections.push("", describeChanges(changes))
@@ -155,35 +151,13 @@ export function buildPrompt(options: {
     responseInstruction,
     "It must have exactly these keys:",
     schemaDescription,
-    "Choose verdict=approve only when no actionable issues remain.",
-    "Choose verdict=needs_changes when the artifact should change.",
-    "Choose verdict=discuss when the round is mainly about disagreement or clarification.",
-    "Set loop_signal=true when you are substantially repeating a contested point or another exchange is unlikely to add useful information.",
-    "",
-    "Report the method's findings and polish as issues with their severity; put the harm in rationale and the proposed change in recommendation.",
-    "Group polish of one kind into a single issue that lists every location.",
-    "In approval_reason, explain the verdict.",
-    "In verification, state the checks you ran, how, and their results, and the residual risk: material behavior you did not verify, each with the check that would verify it.",
-    "Put the method's open questions and material problems outside the subject in open_questions, and say when a question needs the user's decision rather than the host's.",
-    "Leave out alternatives unless they need a decision; put those in open_questions.",
-    "In process_feedback, report problems in this review's prompts and input that you run into, such as the same material arriving twice or through two routes, instructions that conflict, a path or command that does not work, material you had to guess or look for that the input should have given, or loading other skills or instructions that duplicate the method.",
-    "Name the passage or step and what it cost, report each problem once in this conversation, and leave process_feedback empty otherwise; findings about the subject and preferences do not belong there.",
     "If there are no issues, return an empty issues array.",
   )
   return `${sections.join("\n")}\n`
 }
 
-function describeFollowUpRules(): string[] {
-  return [
-    "In this round, verify the host's changes, the invariants and consumers they affect, including documentation that describes changed behavior, and the host's rebuttals.",
-    "Run every pass of the method that the review focus and this round's input allow; run a pass that the focus leaves to a later round only once a round asks for it.",
-    "In each pass, skip only material that it already covered in this conversation and that the changes do not affect; new or changed material is not covered, even when it is a fix you recommended or implements a plan you approved.",
-    "Report polish you skipped in code that a finding proposes to rewrite or delete once that finding is settled: the host fixed it, or rejected it and you accept the rejection.",
-    "Do not repeat in open_questions a question that the host response answers or leaves for the user to decide, unless you have something new about it.",
-  ]
-}
-
-function describeChanges(changes: WorkingTreeChanges): string {
+/** Points the reviewer at the working-tree changes since its previous round. */
+export function describeChanges(changes: WorkingTreeChanges): string {
   if ("unavailable" in changes) {
     return "The changes to the working tree since your previous round are unavailable in this round. Check the current review subject for changes the host response does not mention, using the paths, materials, and commands of the latest review input that defines it, and `git status --short` when the subject is in the working tree."
   }
@@ -203,7 +177,7 @@ function describeSchema(): string {
     `- verdict: one of ${VERDICTS.join(", ")}`,
     `- issues: array of objects, each with exactly: ${ISSUE_KEYS.join(", ")}`,
     `    - severity: one of ${SEVERITIES.join(", ")}`,
-    "    - id: a short stable identifier for the issue",
+    "    - every value is a non-empty string",
     "- open_questions: array of strings",
     "- loop_signal: boolean",
     "- approval_reason: string",

@@ -1,6 +1,6 @@
 # Review loop
 
-This document defines the review loop shared by both review paths.
+This document defines the review loop shared by all review paths.
 
 ## Keep the subject unchanged during a round
 

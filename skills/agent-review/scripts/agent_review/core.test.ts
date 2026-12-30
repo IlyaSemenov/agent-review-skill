@@ -65,13 +65,13 @@ describe("prompt construction", () => {
   test("builds a full first-round prompt", () => {
     const prompt = buildPrompt({
       followUp: false,
+      rules: "# Rules",
       reviewMethod: "# Review method",
       reviewInput: "Review X",
     })
-    assert.match(prompt, /host agent's work/)
+    assert.match(prompt, /^# Rules\n/)
     assert.match(prompt, /<review_method>\n# Review method\n<\/review_method>/)
     assert.match(prompt, /Review X/)
-    assert.match(prompt, /do not modify files or repository state/)
     assert.match(prompt, /approval_reason:/)
     assert.match(prompt, /verification:/)
     assert.match(prompt, /- process_feedback: array of strings/)
@@ -81,15 +81,14 @@ describe("prompt construction", () => {
   test("builds a continuation with rules before the round input", () => {
     const prompt = buildPrompt({
       followUp: true,
+      rules: "# Rules",
       reviewMethod: "# Review method",
       reviewInput: "Also inspect Y",
       hostResponse: "Fixed X",
     })
-    assert.match(prompt, /^In this round, verify the host's changes/)
-    assert.match(prompt, /Do not repeat in open_questions a question/)
+    assert.match(prompt, /^# Rules\n/)
     assert.match(prompt, /\nHost agent response to your previous feedback:/)
     assert.match(prompt, /New review input:/)
-    assert.doesNotMatch(prompt, /host agent's work/)
     assert.doesNotMatch(prompt, /Review method/)
     assert.doesNotMatch(prompt, /approval_reason:/)
   })
@@ -99,6 +98,7 @@ describe("prompt construction", () => {
       (reviewInput) =>
         buildPrompt({
           followUp: true,
+          rules: "# Rules",
           reviewMethod: "# Review method",
           reviewInput,
           hostResponse: "Fixed X",
@@ -110,6 +110,7 @@ describe("prompt construction", () => {
   test("points a continuation at the working-tree changes since the previous round", () => {
     const prompt = buildPrompt({
       followUp: true,
+      rules: "# Rules",
       reviewMethod: "# Review method",
       hostResponse: "Fixed X",
       changes: { from: "a".repeat(40), to: "b".repeat(40) },
@@ -118,7 +119,7 @@ describe("prompt construction", () => {
     assert.match(
       prompt,
       new RegExp(
-        `rebuttals\\.[^]*\`git diff --no-relative --name-status ${range}\`[^]*\`git diff --no-relative ${range} -- ':\\(top,literal\\)<path>'\`[^]*Host agent response`,
+        `^# Rules\n[^]*\`git diff --no-relative --name-status ${range}\`[^]*\`git diff --no-relative ${range} -- ':\\(top,literal\\)<path>'\`[^]*Host agent response`,
       ),
     )
   })
@@ -127,6 +128,7 @@ describe("prompt construction", () => {
     const tree = "c".repeat(40)
     const prompt = buildPrompt({
       followUp: true,
+      rules: "# Rules",
       reviewMethod: "# Review method",
       hostResponse: "Rejected X",
       changes: { from: tree, to: tree },
@@ -141,6 +143,7 @@ describe("prompt construction", () => {
   test("tells a continuation that the working-tree changes are unavailable", () => {
     const prompt = buildPrompt({
       followUp: true,
+      rules: "# Rules",
       reviewMethod: "# Review method",
       hostResponse: "Fixed X",
       changes: { unavailable: true },
@@ -155,6 +158,7 @@ describe("prompt construction", () => {
   test("adds a quoted relay token", () => {
     const prompt = buildPrompt({
       followUp: false,
+      rules: "# Rules",
       reviewMethod: "# Review method",
       reviewInput: "Review X",
       manualRoundToken: "0123abcd",

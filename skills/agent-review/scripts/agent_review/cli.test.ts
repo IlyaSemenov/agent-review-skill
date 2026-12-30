@@ -193,6 +193,8 @@ describe("main", () => {
       },
     })
     assert.equal(exitCode, 0)
+    assert.match(capture.output(), /^# Reviewer rules\n/)
+    assert.match(capture.output(), /do not modify files or repository state/)
     assert.match(capture.output(), /<review_method>\n# Review method\n/)
     assert.match(capture.output(), /Review src\/auth.ts/)
     assert.match(capture.output(), /"a1b2c3d4"/)
@@ -207,7 +209,10 @@ describe("main", () => {
       writeStdout: capture.write,
     })
     assert.equal(exitCode, 0)
-    assert.match(capture.output(), /^In this round, verify the host's changes/)
+    assert.match(
+      capture.output(),
+      /^# Rules for later rounds\n\nIn this round, verify the host's changes/,
+    )
     assert.match(capture.output(), /\nHost agent response/)
     assert.doesNotMatch(capture.output(), /Review input:/)
   })
@@ -284,7 +289,7 @@ describe("main", () => {
     const session = reviewer.sessions[0]
     const sentPrompt = session?.prompts[0] ?? ""
     assert.equal(session?.options.resume, "review-1")
-    assert.match(sentPrompt, /^In this round, verify the host's changes/)
+    assert.match(sentPrompt, /^# Rules for later rounds\n/)
     assert.match(sentPrompt, /\nHost agent response/)
     assert.doesNotMatch(sentPrompt, /host agent's work/)
   })

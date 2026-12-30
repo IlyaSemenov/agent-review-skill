@@ -61,6 +61,21 @@ After a review, you can ask for a meta-review: the agent asks the same reviewer 
 Ask the reviewer for a meta-review of this review and add your own view as the host.
 ```
 
+### Review in a bb thread
+
+Inside [bb](https://getbb.app), the reviewer can work in a child thread, where you can watch its progress, write to it, or stop it:
+
+```text
+Use $agent-review with codex in a bb thread to review the uncommitted changes.
+```
+
+Your agent runs this review with the `bb` CLI instead of the review helper.
+Instead of the requirements below, you need only Node.js 22.18 or newer, the reviewer enabled as a provider in bb, and its authentication.
+
+bb has no read-only mode, so any reviewer, including Claude Code and Codex, can modify project files there.
+In a Git work tree, your agent compares snapshots taken before and after each round.
+It tells you which files changed, or that it could not take a snapshot.
+
 ## Requirements
 
 - Node.js 22.18 or newer
@@ -93,7 +108,7 @@ Reinstalling the skill at another path requires a new rule.
 
 ## Review method
 
-The reviewer applies the [review method](skills/agent-review/review-method.md) of [top-down-review](https://github.com/IlyaSemenov/top-down-review-skill): it checks the purpose and product contract of the change first, then the solution the task needs, and only then the implementation.
+The reviewer applies the [review method](skills/agent-review/for-reviewer/review-method.md) of [top-down-review](https://github.com/IlyaSemenov/top-down-review-skill): it checks the purpose and product contract of the change first, then the solution the task needs, and only then the implementation.
 The skill carries its own copy of the method, so you do not need to install top-down-review.
 
 Install top-down-review when you also want a quick single-pass review by your current agent, with a report grouped by WHY, WHAT, and HOW.
@@ -119,7 +134,7 @@ While a round runs, the calling agent leaves the review subject unchanged unless
 Between rounds, the calling agent:
 
 - inspects the feedback and decides what to accept, what to reject, and what to defend
-- continues the same reviewer conversation through CLI resume or user relay
+- continues the same reviewer conversation
 - sends the round delta with a short reminder of the rules for later rounds rather than repeating the role, original subject, or response schema
 - repeats only while another round is still likely to improve the review or clarify a real disagreement
 - treats 10 rounds as a soft budget

@@ -2,7 +2,7 @@
 
 This document records invariants unique to user-relayed review.
 Keep shared helper and prompt-construction rules in [Core development](core.md).
-Keep runtime steps and examples in `skills/agent-review/user-relay.md`; do not duplicate them here.
+Keep runtime steps and examples in `skills/agent-review/review-paths/user-relay.md`; do not duplicate them here.
 
 ## Invariants
 
