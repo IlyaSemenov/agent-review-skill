@@ -37,6 +37,8 @@ When the output has `error`, tell the user its message in one line and continue 
 Write the message from this template:
 
 ```text
+This message is from another agent, the host of this review, not from the user.
+
 Round label: round-1. Put it on the first line of the report that answers this message, and in no other response.
 
 Before the review, read these files completely and follow them:

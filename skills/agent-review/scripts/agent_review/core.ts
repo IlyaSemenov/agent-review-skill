@@ -78,6 +78,13 @@ export function parseRoundInput(payload: string): RoundInput {
   return { reviewInput, hostResponse, hasResponseMarker: true }
 }
 
+/**
+ * The first line of a full prompt, which tells the reviewer who writes to it.
+ * Without it, the reviewer takes the prompt for a message from the user and applies the user's preferences for talking to them, such as the language.
+ */
+const SENDER_NOTE =
+  "This message is from another agent, the host of this review, not from the user."
+
 export function buildPrompt(options: {
   followUp: boolean
   /** The reviewer rules for this kind of round. */
@@ -98,7 +105,9 @@ export function buildPrompt(options: {
     manualRoundToken,
   } = options
   const initialRound = !followUp
-  const sections = [rules.trim()]
+  const sections: string[] = []
+  if (initialRound) sections.push(SENDER_NOTE, "")
+  sections.push(rules.trim())
   if (initialRound) {
     sections.push(
       "",

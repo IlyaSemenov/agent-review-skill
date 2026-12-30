@@ -12,6 +12,7 @@ Keep this path opt-in; [never select it by detecting bb](../decisions/bb-threads
 
 Give the reviewer the same rules as in the other paths: it reads the files in `for-reviewer/` itself.
 Pass the paths of these files in the round message instead of copying the rules or the method into it.
+Name the sender in the message of round 1: bb marks messages from other threads, but not the one that starts a thread.
 
 ## Invariants
 

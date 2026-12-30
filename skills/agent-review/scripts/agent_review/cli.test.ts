@@ -193,7 +193,10 @@ describe("main", () => {
       },
     })
     assert.equal(exitCode, 0)
-    assert.match(capture.output(), /^# Reviewer rules\n/)
+    assert.match(
+      capture.output(),
+      /^This message is from another agent, .*\n\n# Reviewer rules\n/,
+    )
     assert.match(capture.output(), /do not modify files or repository state/)
     assert.match(capture.output(), /<review_method>\n# Review method\n/)
     assert.match(capture.output(), /Review src\/auth.ts/)

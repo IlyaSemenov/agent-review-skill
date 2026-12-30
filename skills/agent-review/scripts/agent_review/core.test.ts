@@ -69,7 +69,10 @@ describe("prompt construction", () => {
       reviewMethod: "# Review method",
       reviewInput: "Review X",
     })
-    assert.match(prompt, /^# Rules\n/)
+    assert.match(
+      prompt,
+      /^This message is from another agent, .*not from the user\.\n\n# Rules\n/,
+    )
     assert.match(prompt, /<review_method>\n# Review method\n<\/review_method>/)
     assert.match(prompt, /Review X/)
     assert.match(prompt, /approval_reason:/)

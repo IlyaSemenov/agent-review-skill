@@ -13,6 +13,7 @@ Select the prompt shape from the transport's continuation signal: `--resume-sess
 
 ### First round
 
+Start the full prompt by saying that it comes from another agent, not from the user; otherwise the reviewer applies the user's preferences for talking to them, such as the language, to its response.
 Send the review method, `for-reviewer/review-method.md`, in the full prompt.
 Keep the rules for composing the request-specific focus in `review-focus.md`; the host sends the composed focus as review input.
 Tell the reviewer that the focus sets priorities and narrows the method or leaves its passes to a later round only where it says so explicitly.
