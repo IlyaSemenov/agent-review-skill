@@ -148,7 +148,7 @@ export function validateArgs(args: CliArgs): void {
   ) {
     throw new OperationalError(
       "invalid_input",
-      "--since-snapshot must be the snapshot value from the previous round's output",
+      "--since-snapshot must be the snapshot value from the output of an earlier round",
     )
   }
   if (!manual && args.timeoutSeconds !== undefined && args.timeoutSeconds < 1) {

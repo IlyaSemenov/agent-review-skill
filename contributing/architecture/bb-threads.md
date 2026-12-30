@@ -22,8 +22,10 @@ The user may write to the reviewer, stop it, or clear its context at any time, s
 - Messages of later rounds use the `queue` mode, so that they do not join a turn that the user started.
 - The permission mode is explicit; otherwise the reviewer inherits the mode of the host thread, which can be `full`.
 - The environment is explicit; otherwise bb creates a worktree without uncommitted changes.
+- The host stops the thread to cancel a round only after it has checked that the reviewer is working on the message of that round, and not on one from the user.
+  bb cannot tie the stop to a turn, so it can still interrupt a turn that starts right after the check, and it ends the background tasks of the thread.
 - The host never sends a message again before it has found out whether bb delivered the previous one.
-- When a round continues the review of the same subject, the reviewer compares the snapshots taken before the previous and the current round, when available.
+- When a round continues the review of the same subject, the reviewer compares two snapshots, when available: the one taken before the last round that returned a report on this subject and was not cancelled, and the one taken before the current round.
 - The host compares the snapshots taken before and after each round, when available, to detect changes made during it.
 - Nothing from the reviewer thread counts as the user's consent.
 - The thread stays [after the review](../decisions/bb-threads/keep-the-thread.md), because a later subject continues the same conversation.

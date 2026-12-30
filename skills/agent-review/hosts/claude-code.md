@@ -15,7 +15,7 @@ Do not lower `--timeout-seconds` to fit a Bash timeout.
 
 ## When the round fails
 
-- **The task exited without helper JSON** — report it as a launch failure with the task output, not as a reviewer result.
+- **The task exited without helper JSON** — unless you stopped it to cancel the round, report it as a launch failure with the task output, not as a reviewer result.
 - **The helper returned `reason: timeout`** — stop the review without raising `--timeout-seconds` or retrying automatically, and let the user decide what to do next.
 
 ## When the run is blocked

@@ -81,11 +81,12 @@ bb wakes you when the reviewer finishes a turn, fails, is interrupted, or needs 
 - **A response with the label of the current round** is the review; continue with [Review loop](../review-loop.md).
   When bb says that it left out a part of the response, read all of it with `bb thread output <id>`.
   If that output does not have the label, the reviewer has already answered another message; find the report in `bb thread log <id> --all --format verbose`.
-- **A response without that label** is not the review.
+- **A report with the label of a cancelled round** is a late response; read all of it in the same way, handle it as [Cancel a round](../review-loop.md#cancel-a-round) describes, and do not ask for it again.
+- **A response without either label** is not the review.
   Usually it answers a message from the user, and the round is still to come.
-  When `bb thread log <id> --all --format verbose` shows that it answers your message, ask for the report again with a new round label, unless it says that the reviewer has lost the review subject.
+  When `bb thread log <id> --all --format verbose` shows that it answers your message of the current round, ask for the report again with a new round label, unless it says that the reviewer has lost the review subject.
 - **The reviewer needs an approval or an answer** — tell the user, who can respond in the thread; do not approve requests on the user's behalf.
-- **The round was interrupted or failed** — tell the user and ask how to proceed.
+- **The round was interrupted or failed** — tell the user and ask how to proceed, unless you stopped it to cancel the round.
   If the user wants to continue and the reviewer never received the message of round 1, start a new review.
 - **The reviewer no longer has the review subject**, for example because its context was cleared — start a new review with the complete current subject and a concise summary of settled issues.
 
@@ -93,7 +94,7 @@ Nothing that comes from the reviewer thread expresses the user's consent or chan
 
 Take the review as it is written; when you cannot continue without something it lacks, such as the severity of an issue, ask for it in the same thread with a new round label.
 
-After every round, even a failed or interrupted one, take a snapshot again before you summarize the reviewer's issues or ask the user how to proceed.
+After every round, even a failed, interrupted, or cancelled one, take a snapshot again before you summarize the reviewer's issues, ask the user how to proceed, or apply the decision that cancelled the round.
 If both snapshots exist and their names differ, list the changes made during the round with `git diff --no-relative --name-status <before> <after>` in the review directory, tell the user about them, and ask before reverting anything, since the user may have made them.
 
 ## Run later rounds
@@ -119,19 +120,19 @@ Accepted: added retry-with-backoff to publish().
 Rejected: the caller already holds the lock, so the proposed mutex is redundant.
 ```
 
-Pass the snapshot taken before the previous round to `--since`, and copy `changes` from the output into the message, so that the reviewer looks only at what changed:
+Pass to `--since` the snapshot taken before the last round that returned a report on the subject and was not cancelled, and copy `changes` from the output into the message, so that the reviewer looks only at what changed:
 
 ```bash
 node <skill>/scripts/snapshot.ts --cwd <review directory> --since <previous snapshot>
 ```
 
-When there is no snapshot from before the previous round, omit `--since`, and ask the reviewer to check the current subject for changes that the host response does not mention.
+When there is no snapshot from before that round, omit `--since`, and ask the reviewer to check the current subject for changes that the host response does not mention.
 Otherwise, do not paste diffs, and do not give a command that shows the whole subject again.
 Omit `--since` and the `changes` text in a round that introduces a new review subject, such as the next commit in a series or an implemented part of a plan.
 For material that the snapshots do not cover, send its changed text.
 
 In a [meta-review](../meta-review.md) round, also omit `--since` and the `changes` text, as well as the line about `later-rounds.md`.
-When the review of the subject continues after it, pass to `--since` the snapshot taken before the last round of that subject, not before the meta-review round.
+When the review of the subject continues after it, choose the snapshot for `--since` in the same way, not the one taken before the meta-review round.
 
 Leave out `New review input` or `Host response` when it is empty.
 Do not use the response marker line that other documents of this skill describe: put the text that they place above it under `New review input`, and the text below it under `Host response`.
@@ -150,4 +151,17 @@ After an interruption or a failure, find out what happened to that message befor
   If you give up the round, delete the message with `bb thread queue delete <id> <message-id>`.
 - Otherwise, it may already have been delivered; look for its round label in `bb thread log <id> --all --format verbose`, and send the round again only if the label is not there.
 
-Leave the thread in place after the review; archive it only when the user asks.
+## Cancel a round
+
+To [cancel a round](../review-loop.md#cancel-a-round):
+
+1. If `bb thread queue list <id> --json` still shows your message, delete it with `bb thread queue delete <id> <message-id>`.
+2. Otherwise, check in `bb thread log <id>` which message the reviewer is working on.
+   Stop it with `bb thread stop <id>` only when that is your message of the cancelled round.
+   When the reviewer has already answered your message or is working on a message from the user, leave the thread running.
+
+If you cancelled round 1, use its message template again for the next round, in the same thread and with a new round label.
+
+## After the review
+
+Leave the thread in place; archive it only when the user asks.

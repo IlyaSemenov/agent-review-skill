@@ -59,14 +59,14 @@ The helper sends the full reviewer role, rules, subject, and response contract.
 Pass the previous output's `session_id` value through `--resume-session-id`.
 Supply the changes to the review subject:
 
-- For files in the working tree that Git does not ignore, pass the previous output's `snapshot` value through `--since-snapshot`.
-  If that output has no `snapshot`, ask the reviewer to check the current subject for changes that the host response does not mention.
+- For files in the working tree that Git does not ignore, pass through `--since-snapshot` the `snapshot` value of the last round that reviewed the same subject and was not cancelled.
+  If the output of that round has no `snapshot`, ask the reviewer to check the current subject for changes that the host response does not mention.
 - For other material, send its changed text or the path where the reviewer can read its current version.
 
 Omit `--since-snapshot` in the round that introduces a new review subject, such as the next commit in a series or an implemented part of a plan.
 
 Write every later round's input to a new file that contains the response marker line, as described in [Review loop](../review-loop.md).
-With `--since-snapshot`, the helper gives the reviewer commands that show the working-tree changes since its previous round, when it can compute them; do not paste diffs into the host response.
+With `--since-snapshot`, the helper gives the reviewer commands that show the working-tree changes since that round, when it can compute them; do not paste diffs into the host response.
 Do not give a diff command for the subject under review in such a round, even when its changes have been staged or committed since: the snapshots compare file contents regardless of the index and commits, and your command would conflict with the helper's.
 Give a command only for new scope that the reviewer has not received yet.
 
@@ -84,6 +84,13 @@ The helper sends the rules for later rounds with the round input and does not re
 If a round returns `reason: session_lost`, start a new review with the complete current subject and a concise summary of settled issues, and keep the issue history across that restart.
 
 Keep referenced review files under the review working directory because the helper does not grant the reviewer additional readable-directory roots.
+
+## Cancel a round
+
+To [cancel a round](../review-loop.md#cancel-a-round), stop the helper process, for example by stopping its background task; this also stops the reviewer.
+If the helper has already printed its result, treat it as a response to a cancelled round.
+
+Continue with the last `session_id` that a round returned, or start a new review if there is none.
 
 ## Timeouts and operational errors
 

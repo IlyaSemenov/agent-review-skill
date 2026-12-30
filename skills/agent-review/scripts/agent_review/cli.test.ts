@@ -134,7 +134,7 @@ describe("CLI argument contract", () => {
           resumeSessionId: "review-1",
           sinceSnapshot: "--output=x",
         }),
-      /snapshot value from the previous round/,
+      /snapshot value from the output of an earlier round/,
     )
   })
 
@@ -413,7 +413,7 @@ describe("main", () => {
     assert.equal(exitCode, 0)
     assert.match(
       reviewer.sessions[0]?.prompts[0] ?? "",
-      /since your previous round are unavailable/,
+      /changes to the working tree since [^.]* are unavailable/,
     )
     const output = JSON.parse(capture.output())
     assert.equal(output.snapshot, TREE_B)

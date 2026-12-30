@@ -107,7 +107,7 @@ describe("prompt construction", () => {
     assert.equal(rules1, rules2)
   })
 
-  test("points a continuation at the working-tree changes since the previous round", () => {
+  test("points a continuation at the working-tree changes since an earlier round", () => {
     const prompt = buildPrompt({
       followUp: true,
       rules: "# Rules",
@@ -122,6 +122,10 @@ describe("prompt construction", () => {
         `^# Rules\n[^]*\`git diff --no-relative --name-status ${range}\`[^]*\`git diff --no-relative ${range} -- ':\\(top,literal\\)<path>'\`[^]*Host agent response`,
       ),
     )
+    assert.match(
+      prompt,
+      /since the start of the last round that reviewed this subject and was not cancelled/,
+    )
   })
 
   test("reports matching snapshots to a continuation", () => {
@@ -135,7 +139,7 @@ describe("prompt construction", () => {
     })
     assert.match(
       prompt,
-      /matches the snapshot taken at the start of your previous round/,
+      /matches the snapshot taken at the start of the last round that reviewed this subject and was not cancelled/,
     )
     assert.doesNotMatch(prompt, /git diff/)
   })
@@ -150,7 +154,7 @@ describe("prompt construction", () => {
     })
     assert.match(
       prompt,
-      /changes to the working tree since your previous round are unavailable/,
+      /changes to the working tree since the last round that reviewed this subject and was not cancelled are unavailable/,
     )
     assert.doesNotMatch(prompt, /git diff --no-relative/)
   })

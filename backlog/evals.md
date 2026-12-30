@@ -19,6 +19,11 @@ The host, which follows `SKILL.md`:
 
 - selects the review path and the reviewer that the user asked for, and asks when the request is ambiguous;
 - leaves the reviewed files alone during a round unless the user insists on a change;
+- cancels a round when the user drops everything it checks, and ignores the obsolete issues of its late response;
+- does not take a late response to a cancelled round, such as an approval, for the response to the next one;
+- after a cancelled round, compares the working tree with the snapshot of the last round that was not cancelled;
+- does not stop a turn that the user started in the reviewer's bb thread when it cancels a round;
+- lets a partly useful round finish, and handles the issues that still apply;
 - rejects a wrong finding with a reason instead of applying it;
 - puts the response marker into a follow-up via CLI or user relay;
 - does not send the command for the whole diff again when a later round of the same subject has snapshots to compare;

@@ -7,7 +7,7 @@ This document describes the contract of one round and how the helper carries it 
 
 Build a full prompt for the first round and a follow-up prompt for each later round while the reviewer conversation retains the original subject.
 Tell the reviewer in the full prompt not to modify files or repository state and to use tools only for inspection and read-only checks.
-Limit follow-up prompts to the later-round rules, the working-tree changes since the previous round, the host response, new review scope, and per-round values that changed.
+Limit follow-up prompts to the later-round rules, the working-tree changes since the last review of the subject, the host response, new review scope, and per-round values that changed.
 
 Select the prompt shape from the transport's continuation signal: `--resume-session-id` for CLI reviewers and `--follow-up` for `--agent manual`.
 
@@ -25,7 +25,7 @@ Accept a response without `process_feedback` as one with an empty list.
 ### Later rounds
 
 Start every follow-up prompt with the rules in `for-reviewer/later-rounds.md`, so that host text after them can replace them for one round, as a meta-review does.
-[Working-tree snapshots](snapshots.md) tell the reviewer what changed since the previous round.
+[Working-tree snapshots](snapshots.md) tell the reviewer what changed since its last review of the subject.
 
 ## Input of the helper
 

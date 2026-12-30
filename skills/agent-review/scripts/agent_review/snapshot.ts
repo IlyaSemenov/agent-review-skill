@@ -23,7 +23,7 @@ type RoundSnapshot = {
 }
 
 /**
- * Records the working tree at `cwd` for one round and, given the previous round's snapshot, the range of changes since it.
+ * Records the working tree at `cwd` for one round and, given an earlier round's snapshot, the range of changes since it.
  * Never throws: a failure leaves out what it prevented and describes itself in `error`.
  */
 export async function takeRoundSnapshot(options: {

@@ -1,6 +1,6 @@
 # Working-tree snapshots
 
-A snapshot records the working tree before a round, so that in the next round the reviewer can find what changed since, including edits that the host did not mention, without reading the whole diff again.
+A snapshot records the working tree before a round, so that in a later round the reviewer can find what changed since, including edits that the host did not mention, without reading the whole diff again.
 [A decision](../decisions/rounds/working-tree-snapshots.md) weighs the alternatives.
 
 ## Recording
@@ -13,6 +13,9 @@ Never fail a round because of a snapshot: when recording fails, or the previous 
 Treat only Git's "not a git repository" error as the absence of a work tree, and accept as the previous snapshot only a tree object itself, not a commit or tag that peels to one.
 
 ## Commands
+
+The host chooses the snapshot to compare with: the one taken before the last round that reviewed the same subject and was not cancelled.
+So the text for the reviewer must not call that round the previous one.
 
 Both commands share the code that records snapshots and describes the changes.
 The helper adds the description to the reviewer's prompt, and the snapshot command prints it in `changes` for the host to forward.

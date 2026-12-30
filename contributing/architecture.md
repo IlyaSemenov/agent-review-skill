@@ -65,7 +65,7 @@ A change to user relay needs both its own document and the one on review rounds.
 `SKILL.md` selects the review path as [How a review runs](#how-a-review-runs) describes; for a change to what it says about one path, read the part on that path.
 
 - [Review rounds](architecture/review-rounds.md) (`for-reviewer/`, `review-focus.md`, `review-loop.md`, `plan-and-implementation.md`, `meta-review.md`, `scripts/agent_review/core.ts`, `scripts/agent_review/cli.ts`, the deadline and the parse-repair retry in `scripts/agent_review/reviewer.ts`): what each round sends, how the helper reads its input, and how it treats time limits and malformed responses.
-- [Working-tree snapshots](architecture/snapshots.md) (`scripts/snapshot.ts`, `scripts/agent_review/snapshot.ts`, `scripts/agent_review/snapshot_cli.ts`, `describeChanges()` in `core.ts`): how the reviewer learns what changed since the previous round.
+- [Working-tree snapshots](architecture/snapshots.md) (`scripts/snapshot.ts`, `scripts/agent_review/snapshot.ts`, `scripts/agent_review/snapshot_cli.ts`, `describeChanges()` in `core.ts`): how the reviewer learns what changed since its last review of the subject.
 - [CLI reviewers](architecture/cli-reviewers.md) (`review-paths/cli.md`, `hosts/`, `reviewers/`, `scripts/agent_review/reviewer.ts`, `scripts/agent_review/runtime.ts`, `scripts/agent_review/runtime/`): the boundary with withagent, reviewer permissions, failures, and runtime dependencies.
 - [User relay](architecture/user-relay.md) (`review-paths/user-relay.md`, `--agent manual`): what differs when the user carries the messages.
 - [bb threads](architecture/bb-threads.md) (`review-paths/bb.md`): how the host runs a reviewer as its child thread, and what must hold while the user can write to that thread.

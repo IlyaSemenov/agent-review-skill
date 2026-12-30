@@ -5,9 +5,27 @@ This document defines the review loop shared by all review paths.
 ## Keep the subject unchanged during a round
 
 While a round runs, until its reviewer response reaches you, do not change the review subject, such as working-tree files, a plan, or a document.
-Defer changes until the round returns, including changes the user asks for, and tell the user that you will make them then.
+Defer changes until the round returns, including changes the user asks for, and tell the user that you will make them then, unless they call for [cancelling the round](#cancel-a-round).
 Change the subject during a round only when the user insists.
 When the subject changed during a round anyway, report those changes in the next round as [Prepare another round](#prepare-another-round) describes.
+
+## Cancel a round
+
+Cancel a running round when the user's decision makes everything it checks obsolete: the user drops it or chooses another approach.
+When a part of the round is still useful, let it finish.
+
+1. Tell the user in one line that you cancelled the round and why, and stop the reviewer if your review path's document says how.
+2. Apply the user's decision without waiting for a response.
+3. If the user dropped the whole subject, end the review without another round, including a prose round.
+   Otherwise, continue the same reviewer conversation: say that the previous round was cancelled, and name what the user's decision removed or replaced.
+   Report everything since the reviewer's last response, including the parts of the cancelled message that still apply, because the reviewer may not have received it.
+   If the cancelled round introduced the subject, introduce it again in its current form.
+
+A response to a cancelled round can still arrive, because the reviewer may finish before it is stopped.
+Drop the issues, open questions, and unfinished checks that concern only what the user removed or replaced, whether they come from such a response, from a round you let finish, or from earlier rounds that left them open.
+Report the number of dropped issues and the reason in one line, now and under **Dropped** in the final report, instead of handling each of them as the sections below describe.
+Handle the other issues as usual, against the current subject.
+A late response never counts as the response to the next round, whatever its verdict: when that round is already running, wait for its own response before you change the subject or decide whether to stop.
 
 ## Surface feedback before acting
 
@@ -118,7 +136,7 @@ Send:
 - open questions you answered, with the answers;
 - the user's new decisions and a narrowed task, stated as [Review focus](review-focus.md) describes;
 - changes the user asked for outside the reviewer's points, with what changed and where;
-- changes made to the subject while the previous round ran, by you or by the user, with what changed and where; when the reviewer read the subject from a source that the change affects, such as a working-tree file or a diff command over it, also mention that it may have seen either version;
+- changes made to the subject while the previous round ran or after its cancellation, by you or by the user, with what changed and where; when the reviewer read the subject from a source that the change affects, such as a working-tree file or a diff command over it, also mention that it may have seen either version;
 - claims in your changes that remain unverified.
 
 Do not resend the original subject or unchanged instructions.

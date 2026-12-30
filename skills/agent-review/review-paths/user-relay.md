@@ -47,6 +47,8 @@ A matching token confirms that the response belongs to the current round.
 Accept an otherwise valid review when the token or Markdown fence is missing or malformed.
 
 If a present token differs, use the context to determine whether the response is stale and ask the user if it remains unclear.
+After you cancelled a round, do the same for a response without a usable token, because it may answer the cancelled prompt.
+Handle a response to a cancelled round as [Cancel a round](../review-loop.md#cancel-a-round) describes.
 If no review JSON can be extracted and authorship is unclear, ask whether the message is from the user or reviewer.
 
 If the message is clearly substantive reviewer feedback but contains no extractable review JSON, treat it as reviewer feedback and infer the issues, questions, and outcome from the prose.
@@ -61,6 +63,7 @@ Keep the issue history across that restart.
 ## Run later rounds
 
 Continue the same external reviewer conversation.
+If the user never sent the prompt of round 1, run round 1 again instead.
 Invoke the helper with `--follow-up` and a new input file that contains the response marker line, as described in [Review loop](../review-loop.md).
 For review material you gave in the input itself rather than by path or command, include the changed text in the host response; for material you gave by path or command, name where the change is.
 

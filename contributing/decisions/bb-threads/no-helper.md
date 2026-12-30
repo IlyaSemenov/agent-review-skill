@@ -21,7 +21,7 @@ The costs of the chosen design:
 - bb reports every finished turn of the reviewer, including answers to the user, so the host recognizes a review by a round label.
 - bb cuts long responses in its notification, at 12,000 characters when checked, and the host reads the rest with another command.
 
-Verified live: several rounds with a Codex reviewer, a cut response, and a host that is itself a child thread.
+Verified live: several rounds with a Codex reviewer, a cut response, a round stopped by the host and followed by another in the same thread, and a host that is itself a child thread.
 Not verified: whether bb wakes the host when the user presses Stop, since no notification came when the host itself stopped the thread; Codex as the host; a whole review by another reviewer than Codex.
 
 Revisit the choice if bb stops delivering the responses of child threads to their parent.

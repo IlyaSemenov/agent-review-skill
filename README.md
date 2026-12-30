@@ -6,10 +6,10 @@ Ask Claude Code to have Codex review your plan or diff, or the other way round.
 Your agent checks the findings, fixes what it accepts, and takes its objections back to the reviewer.
 
 - **A discussion, not a list of comments.** The reviewer keeps the conversation, so your agent can defend a decision and ask whether the objection still holds.
-- **Stays focused on huge diffs.** Snapshots of your Git working tree show the reviewer what changed since the previous round, including edits your agent forgot to mention. It can find those changes without rereading the entire diff.
+- **Stays focused on huge diffs.** Snapshots of your Git working tree show the reviewer what changed since its last review, including edits your agent forgot to mention. It can find those changes without rereading the entire diff.
 - **Checks the solution against the task.** The reviewer asks whether the change solves the right problem and whether the design fits before it judges the details of the code.
 - **Follows a plan to the last commit.** The reviewer of your plan also checks each implemented part before your agent commits it.
-- **You stay in control.** You see every finding and what your agent decided about it. Disagreements that remain are left to you.
+- **You stay in control.** You see every finding that still applies and what your agent decided about it. Disagreements that remain are left to you.
 
 Supported reviewers:
 
@@ -148,6 +148,8 @@ Add a new rule if you reinstall the skill at another path.
 6. You get a report: what was fixed, what was rejected, and what remains unresolved or unverified.
 
 While the reviewer works, your agent leaves the reviewed files alone unless you insist.
+If you drop the work under review or replace it entirely, your agent cancels the round.
+It reports only the number of findings that concern work you dropped or replaced.
 When your agent runs the reviewer's CLI directly, each round times out after 15 minutes unless you ask for another limit.
 
 Snapshots are stored locally in the Git object database of your repository.

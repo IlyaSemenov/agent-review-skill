@@ -11,7 +11,7 @@ import {
 
 /**
  * Takes a working-tree snapshot for a host that runs a round without the review helper.
- * Prints its name and, given the snapshot of the previous round, the paragraph that points the reviewer at the changes since it.
+ * Prints its name and, given the snapshot of an earlier round, the paragraph that points the reviewer at the changes since it.
  */
 export async function main(
   argv = process.argv.slice(2),
