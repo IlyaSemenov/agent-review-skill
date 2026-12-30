@@ -1,7 +1,15 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { existsSync } from "node:fs"
-import { chmod, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises"
+import {
+  chmod,
+  mkdir,
+  mkdtemp,
+  readdir,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import process from "node:process"
@@ -60,6 +68,27 @@ describe("snapshotWorkingTree", () => {
       ),
       [],
     )
+  })
+
+  test("records a tracked file that is ignored, also from a symlink to a subdirectory", async () => {
+    git("init", "--quiet")
+    await writeFile(join(dir, ".gitignore"), "ignored.txt\n")
+    await writeFile(join(dir, "ignored.txt"), "content\n")
+    git("add", "--force", "ignored.txt")
+    const subdirectory = join(dir, "a", "b")
+    await mkdir(subdirectory, { recursive: true })
+    const link = join(dir, "link")
+    await symlink(subdirectory, link)
+
+    for (const cwd of [dir, subdirectory, link]) {
+      const tree = await snapshotWorkingTree(cwd)
+      assert.ok(tree)
+      assert.match(
+        git("ls-tree", "--name-only", tree),
+        /^ignored\.txt$/m,
+        `from ${cwd}`,
+      )
+    }
   })
 
   test("does not run Git hooks", async () => {

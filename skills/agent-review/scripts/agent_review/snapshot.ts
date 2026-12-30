@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process"
 import { randomBytes } from "node:crypto"
-import { copyFile, rm } from "node:fs/promises"
+import { copyFile, realpath, rm } from "node:fs/promises"
 import { join, resolve } from "node:path"
 import process from "node:process"
 import { promisify } from "node:util"
@@ -76,8 +76,9 @@ export async function snapshotWorkingTree(
   signal?: AbortSignal,
 ): Promise<string | undefined> {
   if (!(await isInsideWorkTree(cwd, signal))) return undefined
+  // Git prints a path relative to the physical directory, which `cwd` is not when it goes through a symlink.
   const indexPath = resolve(
-    cwd,
+    await realpath(cwd),
     await runGit(cwd, ["rev-parse", "--git-path", "index"], { signal }),
   )
   // The Git directory keeps the temporary index out of the snapshot, unlike a system temporary directory or an inherited GIT_INDEX_FILE inside the working tree.
