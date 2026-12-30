@@ -103,7 +103,7 @@ The checks below are not exhaustive: when you notice a risk outside them, check 
   If the answer depends on behavior the code does not define, such as row order without `ORDER BY`, treat it as an assumption.
 - Propose a test only when its expected result can be derived independently of the code under test; when a test could only restate the code, such as the branches of a template, the classes or styles it renders, or the values its own mock returns, there is no gap.
   A test in the change that restates the implementation is a finding; the fix may be to delete it.
-- The fixtures must not already satisfy the expected outcome: an ordering assertion over rows inserted in the expected order, or a filter over data where every row matches, proves nothing.
+- The fixtures must make the test fail on the breakage it is meant to catch: rows inserted in the expected order do not prove that the code sorts them, and a filter over rows that all match does not prove that it excludes the others.
 - Check the test level against the project's testing conventions.
 
 #### Documentation
