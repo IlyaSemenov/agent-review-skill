@@ -40,6 +40,7 @@ Accept useful criticism and update the artifact.
 Reject criticism that is mistaken, overspecified, or based on a wrong assumption.
 Judge a problem reported in `open_questions` like an issue.
 Reject an issue when the change neither introduces nor materially worsens the problem, the task does not require solving it, and the change can be correct while the problem remains; report material problems of this kind under **Outside the task**.
+A problem outside the task is material when it would be a `blocker` or `major` by the method's [severity](for-reviewer/review-method.md#severity) if the task covered it.
 When failures you need to fix share a cause, fix the cause instead of each failure.
 
 Before accepting an issue about a failure, such as an error, a lost value, a wrong result, or a step that does not work, name the use that fails:
@@ -56,6 +57,8 @@ Report a material one under **Outside the task**.
 
 When a reported failure exposes a limit of a guarantee that your earlier fix added, such as a promise in documentation or behavior of the fix, fix the failure for any use of these kinds that needs the guarantee.
 Narrow or remove any part of the guarantee that those uses do not need instead of extending the fix.
+
+Accept an issue about a missing test when the existing tests would miss a realistic breakage of behavior that the change adds, changes, or fixes, and the expected result of the test follows from the required behavior rather than from the code.
 
 Reaching consensus is not required.
 Treat `loop_signal: true` as evidence that another round may be unproductive, not as authority to accept the reviewer's position.
@@ -150,13 +153,14 @@ Keep the reviewer session when refreshing the soft budget.
 
 The prose round checks how a change to project files reads, including its texts, names, and the order of its code and tests.
 Run it as a separate round in the same reviewer session after the exchange on the other issues stops, even when the change is small or the reviewer has approved it.
-Skip it only when, at that point, no item listed below applies to the change.
+Skip it only when, at that point, no item listed below applies to the change, or the user narrowed the review to exclude these checks.
+When the user narrowed the review to a part of the items or checks, include only that part.
 
 Put the list and the requests below into the round that first reviews the change instead only when the user asked to focus the review on texts, or the change consists of texts, such as documentation or prompts, apart from minor edits that accompany them.
 This may be round 1 or the round that introduces an implemented part of a plan.
 Decide whether to combine the rounds before it, since its focus leaves some passes to a separate prose round, as [Review focus](review-focus.md) describes.
 
-Above the response marker, list the items to check, without describing any of them as done or correct:
+In the review input, above the response marker in a follow-up round, list the items to check, without describing any of them as done or correct:
 
 - texts the change touches, such as user-facing and internal documentation, release notes, and product messages, each with the document that holds the project's convention for its kind, if any;
 - documentation that describes the changed behavior, even where the change does not touch it;
@@ -188,7 +192,7 @@ Use one concise line per issue and omit empty groups.
 
 State why each dropped issue was dismissed, withdrawn, or verified as unfounded.
 
-For each question from `open_questions` of any round that remains unanswered, add one line under **Open questions** naming any issues that depend on its answer.
+For each question from `open_questions` of any round that remains unanswered, except the problems you judged as issues, add one line under **Open questions** naming any issues that depend on its answer.
 List the question only in this group.
 
 ### Skill feedback

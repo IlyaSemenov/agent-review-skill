@@ -60,6 +60,7 @@ Pass the previous output's `session_id` value through `--resume-session-id`.
 Supply the changes to the review subject:
 
 - For files in the working tree that Git does not ignore, pass the previous output's `snapshot` value through `--since-snapshot`.
+  If that output has no `snapshot`, ask the reviewer to check the current subject for changes that the host response does not mention.
 - For other material, send its changed text or the path where the reviewer can read its current version.
 
 Omit `--since-snapshot` in the round that introduces a new review subject, such as the next commit in a series or an implemented part of a plan.
@@ -80,8 +81,7 @@ node /path/to/agent-review/scripts/agent_review.ts --agent claude --cwd /path/to
 ```
 
 The helper sends the rules for later rounds with the round input and does not repeat the role, original subject, method, or schema.
-If the session is lost, start a new review instead of reconstructing it from pasted history.
-The helper reports a lost session as `reason: session_lost`.
+If a round returns `reason: session_lost`, start a new review with the complete current subject and a concise summary of settled issues, and keep the issue history across that restart.
 
 Keep referenced review files under the review working directory because the helper does not grant the reviewer additional readable-directory roots.
 
@@ -96,7 +96,7 @@ If it returns `dependency_unavailable`, allow network access and rerun the same 
 If it returns `sandbox_restriction`, rerun the same command with the required escalation.
 If it returns `agent_cli_unavailable`, tell the user that the selected reviewer's CLI is not installed or not on `PATH`.
 
-Stop the review loop on every `kind: operational_error` for which no rerun is prescribed above, including `agent_cli_unavailable` and `auth_unavailable` from a launch that was not sandboxed, and when a rerun returns a reason that an earlier launch of the same round already returned.
+Stop the review loop on every `kind: operational_error` for which no rerun or new review is prescribed above, including `agent_cli_unavailable` and `auth_unavailable` from a launch that was not sandboxed, and when a rerun returns a reason that an earlier launch of the same round already returned.
 Report its reason and message instead of treating it as review feedback.
 When its reason is `timeout`, do not retry with a larger timeout; let the user decide whether to diagnose the reviewer or start another review.
 

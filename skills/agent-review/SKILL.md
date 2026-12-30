@@ -54,7 +54,7 @@ If the subject is a plan that you will implement yourself, also follow [Plan and
 
 For repository changes, unless reviewed via user relay, instruct the reviewer to run the exact diff command rather than pasting a captured diff.
 When the reviewer runs a diff command for a working-tree review, also instruct it to run `git status --short` and inspect every in-scope change that the diff command does not show, such as an untracked file or, under `git diff`, a change added to the index.
-Leave finding these changes to the reviewer; do not list the files that contain them.
+When you introduce the subject, leave finding these changes to the reviewer; do not list the files that contain them.
 When the working tree contains changes outside the subject, state the subject's boundary instead, such as its paths.
 
 Use path-based input for project files that the reviewer can access.

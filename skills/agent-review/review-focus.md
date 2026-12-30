@@ -8,6 +8,7 @@ Compose the focus for round 1 and place it in the review input after the subject
 
 - Put concerns the user named first.
 - State the need behind the change separately from its solution: the concrete scenario it serves, such as a user's task in the product or an operation of a library's consumer.
+  If you inferred the need, say so and name what you inferred it from; if you do not know it, say that.
   If you have evidence of that need that the reviewer cannot access, such as the user's report or the consumer's code, include the relevant excerpt.
   When the solution came from you, another agent, or an earlier review, name that source and present the solution as one candidate, unless the user required it as the next item describes.
   When you know that the change reverses a decision recorded in the project, name that decision.
@@ -27,6 +28,7 @@ Compose the focus for round 1 and place it in the review input after the subject
 - When a separate [prose round](review-loop.md#prose-round) will check the change, tell the reviewer not to run the method's Placement and Prose passes on this change until that round, but to report a problem they cover when it notices one while running the other passes.
   Leave no other pass to that round, including Documentation and Naming.
 - When you will publish texts with the change that the subject does not contain, such as a commit message, an MR/PR description, or a comment on the issue, have them reviewed in the separate prose round, or in the round that first reviews the change when there will be no separate prose round.
+  Leave them out only when the user narrowed the review to exclude them.
   Draft them before that round, include each in its input with the document that holds the project's conventions for it, and ask the reviewer to check that each is accurate and follows those conventions, or the style of earlier ones when none are documented.
   When a later fix changes what such a text describes, update it and send the new text with the next round.
 
