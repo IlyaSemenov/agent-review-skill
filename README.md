@@ -157,17 +157,4 @@ To review with your current agent alone, in a single pass, install top-down-revi
 
 ## Development
 
-Install the pinned tools and dependencies:
-
-```bash
-mise install
-bun install
-```
-
-Run the development checks:
-
-```bash
-bun run types
-bun run lint
-bun test
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md).
