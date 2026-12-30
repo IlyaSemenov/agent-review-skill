@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 
 import { OperationalError } from "./core.ts"
 
-export type Withagent = typeof import("withagent")
+type Withagent = typeof import("withagent")
 
 export const RUNTIME_MANIFEST_DIR = fileURLToPath(
   new URL("./runtime/", import.meta.url),
